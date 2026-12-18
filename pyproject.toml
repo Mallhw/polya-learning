@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "polya-learning"
+version = "0.1.0"
+description = "Learn through problems: a short narrated animation, then a printable problem set."
+requires-python = ">=3.10"
+dependencies = ["manim>=0.19", "pyyaml>=6", "gradio_client>=1.0"]
+
+[project.scripts]
+polya = "polya.cli:main"
+
+[tool.setuptools]
+packages = ["polya"]
+
+[tool.setuptools.package-data]
+polya = ["tex/*.sty"]

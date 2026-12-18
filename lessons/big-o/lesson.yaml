@@ -1,0 +1,189 @@
+title: Big-O notation
+subject: Algorithms
+
+# Each skill is one idea the problems test. `polya check` reports misses per skill.
+skills:
+  growth: Big-O measures how work grows, not how fast code runs
+  dominant: Keep the fastest-growing term and drop constants
+  rank: Rank the common growth rates
+  loops: Count how many times a loop body runs
+  halving: Repeated halving takes about log n steps
+
+# One entry per beat of the video. `say` is what the voice reads, so numbers and
+# symbols are spelled the way they should be spoken. Keep the total under 1,700
+# characters: the Obama voice takes the whole script in a single request.
+narration:
+  - id: hook
+    skill: halving
+    say: >-
+      Here are two ways to find a name in a phone book of one million names.
+      One: check every page, front to back.
+      Two: open to the middle, and throw away the half that can't contain it.
+      Before we go on, guess. How many steps does each one take?
+  - id: count
+    skill: halving
+    say: >-
+      Checking every page can take a million steps. Halving takes about twenty.
+      Because you can only cut a million in half about twenty times before a
+      single page is left.
+  - id: growth
+    skill: growth
+    say: >-
+      Big O describes exactly this. Not how fast your code runs today, but how
+      the work grows as the input grows. Double the phone book, and the first
+      method does double the work. The second does just one extra step.
+  - id: rules
+    skill: dominant
+    say: >-
+      To find it, count the steps as a formula in n. Then keep only the fastest
+      growing term, and drop the constants. Three n squared, plus five n, plus
+      two, is simply O of n squared. For large n, the other terms barely matter.
+  - id: ladder
+    skill: rank
+    say: >-
+      Five shapes cover most code. Constant time. Logarithmic, when you halve.
+      Linear, for one loop. N log n, for good sorting. And quadratic, for a
+      loop inside a loop. Learn to spot those shapes, and you can predict how
+      any program scales. Now, try the problems.
+
+# Small drawing beside the title of the workbook (TikZ). Optional.
+art: |
+  \begin{tikzpicture}[x=0.5cm,y=0.26cm]
+    \draw[polyablue!30,line width=1.2pt,domain=0:8,smooth] plot (\x,{1.9*ln(\x+1)});
+    \draw[polyablue!60,line width=1.2pt] (0,0) -- (8,8);
+    \draw[polyablue,line width=1.2pt,domain=0:2.83,smooth] plot (\x,{\x*\x});
+    \draw[black,line width=0.6pt] (0,8.4) -- (0,0) -- (8.4,0);
+  \end{tikzpicture}
+
+# Problems climb from recognising the idea, to computing with it, to using it
+# somewhere new. `text`, `parts`, `answer` and `solution` are LaTeX. `space` is the
+# height of the dotted work area in cm.
+problems:
+  - skill: dominant
+    text: Give the simplest big-O for each step count.
+    parts:
+      - $7n + 12$
+      - $\dfrac{n^3}{100} + 50n^2$
+      - $2^n + n^{10}$
+      - $5$
+    space: 4.8
+    answer: $O(n)$, \ $O(n^3)$, \ $O(2^n)$, \ $O(1)$
+    solution: >-
+      Keep the term that grows fastest and drop its constant. In (b) the
+      $\tfrac{1}{100}$ makes $n^3$ smaller at first, but past $n = 5000$ it is
+      the larger term for good. In (c) an exponential eventually beats every
+      power of $n$. In (d) the work does not depend on $n$ at all.
+
+  - skill: rank
+    text: >-
+      Order these from slowest-growing to fastest-growing:
+      \quad $n \log n$, \quad $2^n$, \quad $100n$, \quad $\log n$, \quad $n^2$, \quad $1000$.
+    space: 5.6
+    answer: $1000,\ \log n,\ 100n,\ n \log n,\ n^2,\ 2^n$
+    solution: >-
+      Constants do not change the order: $1000$ is $O(1)$ and $100n$ is $O(n)$.
+      The ladder is constant, logarithmic, linear, $n \log n$, quadratic,
+      exponential.
+
+  - skill: loops
+    text: What is the big-O of this code, in terms of \texttt{n}?
+    code: |
+      for (int i = 0; i < n; i++) {
+          for (int j = 0; j < n; j++) {
+              sum++;
+          }
+      }
+      for (int k = 0; k < n; k++) {
+          sum++;
+      }
+    space: 4.4
+    answer: $O(n^2)$
+    solution: >-
+      The nested loops run \texttt{sum++} exactly $n \cdot n = n^2$ times. The
+      last loop adds $n$ more. The total is $n^2 + n$, and the dominant term is
+      $n^2$.
+
+  - skill: loops
+    text: The inner loop now stops at \texttt{i} instead of \texttt{n}.
+    code: |
+      for (int i = 0; i < n; i++) {
+          for (int j = 0; j < i; j++) {
+              sum++;
+          }
+      }
+    parts:
+      - Exactly how many times does \texttt{sum++} run?
+      - What is the big-O?
+    space: 4.4
+    answer: $\dfrac{n(n-1)}{2}$ times, which is $O(n^2)$
+    solution: >-
+      The inner loop runs $0, 1, 2, \dots, n-1$ times, and
+      $0 + 1 + \dots + (n-1) = \tfrac{n(n-1)}{2} = \tfrac12 n^2 - \tfrac12 n$.
+      Doing half the work does not change the growth rate: it is still
+      quadratic.
+
+  - skill: halving
+    text: Consider this loop.
+    code: |
+      for (int i = n; i > 1; i /= 2) {
+          count++;
+      }
+    parts:
+      - How many times does \texttt{count++} run when $n = 1024$?
+      - What is the big-O?
+    space: 5.2
+    answer: $10$ times; $O(\log n)$
+    solution: >-
+      \texttt{i} takes the values $1024, 512, 256, \dots, 2$, which is $10$
+      values because $2^{10} = 1024$. In general you can halve $n$ about
+      $\log_2 n$ times before reaching $1$.
+
+  - skill: halving
+    text: What is the big-O of this code? Note how \texttt{j} changes.
+    code: |
+      for (int i = 0; i < n; i++) {
+          for (int j = 1; j < n; j *= 2) {
+              work();
+          }
+      }
+    space: 5.2
+    answer: $O(n \log n)$
+    solution: >-
+      Doubling up to $n$ takes as many steps as halving down from $n$: about
+      $\log_2 n$. So the inner loop is $O(\log n)$, and the outer loop repeats
+      it $n$ times.
+
+  - skill: growth
+    text: >-
+      Algorithm A is $O(n^2)$ and takes 2 seconds on 10{,}000 items. Algorithm B
+      is $O(n)$ and takes 10 seconds on 10{,}000 items.
+    parts:
+      - About how long does each take on 40{,}000 items? Which is faster there?
+      - At about what input size do they take the same time?
+    space: 6.4
+    answer: A $\approx 32$ s, B $\approx 40$ s, so A is faster; they tie near 50{,}000 items
+    solution: >-
+      The input is $4\times$ larger. Quadratic work grows by $4^2 = 16$, so A
+      takes about $2 \cdot 16 = 32$ s. Linear work grows by $4$, so B takes
+      about $40$ s. At $k$ times the original size A takes $2k^2$ and B takes
+      $10k$, which are equal at $k = 5$. Big-O says who wins eventually, not who
+      wins at a given size.
+
+  - skill: halving
+    text: >-
+      You need to look up 1{,}000 different names in a phone book of
+      1{,}000{,}000 names.
+    parts:
+      - >-
+        The book is sorted. About how many page checks do the 1{,}000 lookups
+        take in the worst case with a front-to-back scan? With halving?
+      - >-
+        Now the book is unsorted, and sorting it costs about $n \log_2 n$
+        checks. Is it worth sorting first?
+    space: 6.4
+    answer: Scan $\approx 10^9$; halving $\approx 20{,}000$. Yes, sort first
+    solution: >-
+      A scan can check all $10^6$ pages per lookup, so $1000 \cdot 10^6 = 10^9$.
+      Halving needs about $\log_2 10^6 \approx 20$ checks per lookup, so
+      $20{,}000$. Sorting costs about $10^6 \cdot 20 = 2 \times 10^7$, and
+      $2 \times 10^7 + 20{,}000$ is about $50\times$ less than $10^9$.

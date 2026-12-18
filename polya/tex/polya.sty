@@ -1,0 +1,96 @@
+% polya.sty: the workbook look. Blue numbers in the margin, a dotted work area,
+% confidence circles and an answer line under every problem.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{polya}[2026/12/18 polya workbook]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[letterpaper,left=0.95in,right=0.95in,top=0.95in,bottom=1.05in,footskip=0.5in]{geometry}
+\RequirePackage{sourceserifpro}   % body text
+\RequirePackage{sourcesanspro}    % small labels
+\RequirePackage[scaled=0.88]{sourcecodepro}  % code
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{xcolor,tikz,fancyhdr,listings,enumitem,microtype,array}
+
+\definecolor{polyablue}{RGB}{38,52,172}
+\definecolor{polyagray}{RGB}{122,126,138}
+\definecolor{polyagrid}{RGB}{168,173,190}
+\definecolor{polyarule}{RGB}{176,182,214}
+
+\setlength{\parindent}{0pt}
+\linespread{1.08}
+\raggedbottom
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\thepage}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  aboveskip=0.7em,belowskip=0.1em,xleftmargin=0pt,showstringspaces=false}
+
+\newlength{\numcol}\setlength{\numcol}{1.35cm}
+\newlength{\bodywidth}\setlength{\bodywidth}{\dimexpr\textwidth-\numcol\relax}
+
+% \lessonhead{small label}{title}{drawing}
+\newcommand{\lessonhead}[3]{%
+  \begin{minipage}[b]{0.62\textwidth}
+    \leavevmode{\sffamily\bfseries\color{polyablue}#1}\\[0.5em]
+    {\fontsize{31}{34}\selectfont\bfseries #2}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.34\textwidth}\raggedleft #3\end{minipage}
+  \par\vspace{2.2em}}
+
+% A dotted work area #1 cm tall. Each row is one dashed line whose dashes have zero
+% length and round caps, which draws a row of dots.
+\newcommand{\dotgrid}[1]{%
+  \begin{tikzpicture}
+    \pgfmathtruncatemacro{\rows}{#1/0.4}
+    \foreach \r in {0,...,\rows}
+      \draw[polyagrid,line width=1.25pt,line cap=round,dash pattern=on 0pt off 4mm]
+        (0pt,-\r*4mm) -- (\bodywidth,-\r*4mm);
+  \end{tikzpicture}}
+
+\newcommand{\conf}[1]{%
+  \tikz[baseline=-0.55ex]\draw[polyablue,line width=0.7pt] (0,0) circle (2.7pt);%
+  \hspace{0.45em}{\sffamily\footnotesize\color{polyagray}#1}}
+
+\newcommand{\confrow}{%
+  \conf{sure}\hspace{1.2em}\conf{unsure}\hspace{1.2em}\conf{stuck}\hfill
+  \begin{minipage}[b]{0.42\textwidth}
+    {\sffamily\bfseries\scriptsize Answer}\\[-0.55em]
+    \rule{\linewidth}{0.6pt}
+  \end{minipage}}
+
+% \begin{problem}{number}{work area height in cm} ... \end{problem}
+\newcommand{\polya@space}{4}
+\newenvironment{problem}[2]{%
+  \renewcommand{\polya@space}{#2}%
+  \par\noindent
+  \begin{minipage}[t]{\numcol}\leavevmode{\fontsize{21}{24}\selectfont\color{polyablue}#1}\end{minipage}%
+  \begin{minipage}[t]{\bodywidth}\setlength{\parskip}{0.45em}%
+}{%
+  \par\vspace{0.9em}\dotgrid{\polya@space}\par\vspace{0.55em}\confrow
+  \end{minipage}\par\vspace{2.6em}}
+
+\newlist{parts}{enumerate}{1}
+\setlist[parts]{label={\itshape\color{polyablue}\alph*},leftmargin=1.6em,labelsep=0.9em,
+  topsep=0.35em,itemsep=0.15em,parsep=0pt}
+
+% Mistake log: fill this in for every problem you got wrong.
+\newcommand{\mistakelog}[1]{%
+  \par\vspace{0.5em}{\fontsize{19}{22}\selectfont\bfseries Mistake log}\par\vspace{0.9em}
+  {\sffamily\bfseries\footnotesize
+   \makebox[0.085\textwidth][l]{No.}\makebox[0.44\textwidth][l]{What I did}What I should have seen}\par
+  \foreach \i in {1,...,#1}{\vspace{2.2em}{\color{polyarule}\rule{\textwidth}{0.5pt}}\par}}
+
+% ---- answer key ----
+% \answer{number}{skill}{answer}{solution}
+\newcommand{\answer}[4]{%
+  \par\noindent
+  \begin{minipage}[t]{\numcol}\leavevmode{\fontsize{21}{24}\selectfont\color{polyablue}#1}\end{minipage}%
+  \begin{minipage}[t]{\bodywidth}\setlength{\parskip}{0.4em}
+    \leavevmode{\sffamily\bfseries\scriptsize\color{polyagray}\MakeUppercase{#2}}\par
+    {\bfseries #3}\par #4
+  \end{minipage}\par\vspace{1.5em}}
+
+\endinput
