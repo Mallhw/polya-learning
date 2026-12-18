@@ -1,0 +1,228 @@
+title: Expectation and variance
+subject: CS109 · Unit 3
+
+# Each skill is one idea the problems test. `polya check` reports misses per skill.
+skills:
+  pmf: A random variable's PMF lists each value with its probability, and they sum to 1
+  expect: Expectation is the probability-weighted average, the balance point of the PMF
+  lotus: For a function of X, weight the function's values by the probabilities of X
+  linear: Expectations of sums add, even for dependent variables, so count with indicators
+  variance: Variance is the expected squared distance from the mean, and scales by a squared
+
+# One entry per beat of the video. `say` is what the voice reads, so numbers and
+# symbols are spelled the way they should be spoken.
+narration:
+  - id: hook
+    skill: pmf
+    say: >-
+      A game pays nothing half the time, two dollars three times in ten, and
+      ten dollars one time in five. Before we go on, guess. Over many
+      plays, how much do you win per play, on average?
+  - id: balance
+    skill: expect
+    say: >-
+      Weight each payout by its probability, and add. Zero times one half,
+      plus two times three tenths, plus ten times one fifth, is two dollars
+      sixty. That is the expected value of X, the point where the bars
+      balance.
+  - id: lotus
+    skill: lotus
+    say: >-
+      For a function of X, such as X squared, weight its values by the same
+      probabilities. That gives twenty one point two, not two point six
+      squared. The average of the squares is not the square of the average.
+  - id: linearity
+    skill: linear
+    say: >-
+      Now the superpower. The expected value of a sum is the sum of the
+      expected values, even for dependent pieces. Throw three
+      keys into three hash buckets. How many stay empty, on average?
+  - id: indicators
+    skill: linear
+    say: >-
+      Give each bucket an indicator: one if it is empty, zero if not. Each is
+      empty with probability eight twenty-sevenths, which is also its
+      indicator's expected value. Add all three, and you expect eight ninths
+      of an empty bucket.
+  - id: spread
+    skill: variance
+    say: >-
+      The mean hides the spread. A game that always pays two dollars sixty has
+      the same mean, and no risk. Variance is the expected squared distance
+      from the mean.
+  - id: variance
+    skill: variance
+    say: >-
+      A shortcut is the expected value of X squared, minus the mean squared.
+      Here it is fourteen point four four, so the standard deviation is
+      three dollars eighty. Now, try the problems.
+
+# Small drawing beside the title of the workbook (TikZ): a PMF balancing on its mean.
+art: |
+  \begin{tikzpicture}[x=0.36cm,y=1cm]
+    \fill[polyablue] (-0.45,0) rectangle (0.45,1.5);
+    \fill[polyablue!60] (1.55,0) rectangle (2.45,0.9);
+    \fill[polyablue!35] (9.55,0) rectangle (10.45,0.6);
+    \draw[black,line width=0.9pt] (-1,0) -- (11,0);
+    \fill[polyablue] (2.6,0) -- (1.9,-0.42) -- (3.3,-0.42) -- cycle;
+  \end{tikzpicture}
+
+# Problems climb from recognising the idea, to computing with it, to using it
+# somewhere new. `text`, `parts`, `answer` and `solution` are LaTeX. `space` is the
+# height of the dotted work area in cm.
+problems:
+  - skill: pmf
+    text: >-
+      A function returns a random integer $X$ from $\{1, 2, 3, 4\}$, with
+      $P(X = k) = c \cdot k$ for some constant $c$.
+    parts:
+      - Find $c$.
+      - Find $P(X \ge 3)$.
+    space: 5.6
+    answer: $c = \tfrac{1}{10}$; \ $P(X \ge 3) = \tfrac{7}{10} = 0.7$
+    solution: >-
+      The probabilities of a PMF must sum to 1, so $c(1 + 2 + 3 + 4) = 10c = 1$.
+      Then $P(X \ge 3) = P(X = 3) + P(X = 4) = \tfrac{3}{10} + \tfrac{4}{10}$.
+
+  - skill: expect
+    text: >-
+      A client sends a request and retries on failure, at most three attempts.
+      Let $X$ be the number of attempts it makes, with
+      $P(X = 1) = 0.6$, \ $P(X = 2) = 0.3$, \ $P(X = 3) = 0.1$. Find $E[X]$.
+    space: 5.6
+    answer: $E[X] = 1.5$ attempts
+    solution: >-
+      Weight each value by its probability and add:
+      $1(0.6) + 2(0.3) + 3(0.1) = 0.6 + 0.6 + 0.3 = 1.5$. No single run ever
+      makes 1.5 attempts. It is the long-run average over many requests.
+
+  - skill: expect
+    text: >-
+      A cache lookup takes 1 ms on a hit and 50 ms on a miss. A lookup is a hit
+      with probability $0.9$. Let $T$ be the time of one lookup.
+    parts:
+      - Find $E[T]$.
+      - What is the probability that a lookup takes less than $E[T]$?
+    space: 6.0
+    answer: $E[T] = 5.9$ ms; \ $P(T < E[T]) = 0.9$
+    solution: >-
+      $E[T] = 1(0.9) + 50(0.1) = 0.9 + 5 = 5.9$ ms. Only hits are faster than
+      that, so the probability is $0.9$. The expected value is a balance
+      point, not a typical value: one rare, far-away outcome pulls it well
+      above what usually happens.
+
+  - skill: lotus
+    text: >-
+      Let $X$ be the roll of a fair four-sided die with faces $1, 2, 3, 4$.
+    parts:
+      - Find $E[X]$.
+      - Find $E[X^2]$.
+      - A classmate says $E[X^2] = (E[X])^2$. Are they right?
+    space: 6.4
+    answer: $E[X] = \tfrac{5}{2} = 2.5$; \ $E[X^2] = \tfrac{15}{2} = 7.5$; \ no, since $(E[X])^2 = 6.25$
+    solution: >-
+      $E[X] = \tfrac{1}{4}(1 + 2 + 3 + 4) = \tfrac{10}{4}$. For $E[X^2]$,
+      square each value first and then weight it:
+      $\tfrac{1}{4}(1 + 4 + 9 + 16) = \tfrac{30}{4} = 7.5$. That is larger than
+      $2.5^2 = 6.25$. The gap, $1.25$, is exactly the variance of $X$.
+
+  - skill: lotus
+    text: >-
+      A program receives an input of size $N$, where $N$ is $10$, $20$ or $30$,
+      each with probability $\tfrac{1}{3}$. On an input of size $N$ it runs
+      exactly $N^2$ steps.
+    parts:
+      - Find the expected number of steps.
+      - >-
+        A teammate estimates the answer as $(E[N])^2$. What number do they get,
+        and is it too high or too low?
+    space: 5.6
+    answer: $E[N^2] = \tfrac{1400}{3} \approx 466.7$ steps; the teammate gets $400$, which is too low
+    solution: >-
+      Weight the step counts by the probabilities of $N$:
+      $\tfrac{1}{3}(100 + 400 + 900) = \tfrac{1400}{3}$. The teammate computes
+      $E[N] = 20$ and squares it to get $400$. Squaring the average ignores
+      that the large inputs cost far more than the small ones save.
+
+  - skill: linear
+    text: >-
+      Five cards are numbered $1$ to $5$. You shuffle them and deal two, one
+      after the other, without putting the first back. Let $X$ be the first
+      number and $Y$ the second.
+    parts:
+      - Are $X$ and $Y$ independent?
+      - Find $E[X]$ and $E[Y]$.
+      - Find $E[X + Y]$.
+    space: 5.6
+    answer: Not independent; \ $E[X] = E[Y] = 3$; \ $E[X + Y] = 6$
+    solution: >-
+      They are dependent: if $X = 5$ then $Y$ cannot be $5$. Still, each card
+      is equally likely to land in the second position, so
+      $E[Y] = E[X] = \tfrac{1}{5}(1 + 2 + 3 + 4 + 5) = 3$. Linearity of
+      expectation needs no independence, so $E[X + Y] = 3 + 3 = 6$.
+
+  - skill: linear
+    text: >-
+      A hash table has $10$ buckets. Five keys are inserted, and each key lands
+      in a uniformly random bucket, independently of the others.
+    parts:
+      - What is the probability that bucket 1 is empty after all five inserts?
+      - What is the expected number of empty buckets?
+    space: 5.6
+    answer: $\left(\tfrac{9}{10}\right)^5 = 0.59049$; \ expected empty buckets $= 5.9049$
+    solution: >-
+      Each key misses bucket 1 with probability $\tfrac{9}{10}$, so all five
+      miss it with probability $0.9^5 = 0.59049$. Let $I_j = 1$ if bucket $j$
+      is empty and $0$ otherwise, so $E[I_j] = 0.59049$. The number of empty
+      buckets is $I_1 + \dots + I_{10}$, and by linearity its expectation is
+      $10 \times 0.59049 = 5.9049$.
+
+  - skill: variance
+    text: >-
+      Server A answers in $4$ ms or $6$ ms, each with probability
+      $\tfrac{1}{2}$. Server B answers in $0$ ms or $10$ ms, each with
+      probability $\tfrac{1}{2}$.
+    parts:
+      - Find the mean response time of each server.
+      - Find the variance of each.
+      - Find the standard deviation of each.
+    space: 6.0
+    answer: Means $5$ and $5$ ms; \ variances $1$ and $25$ ms$^2$; \ standard deviations $1$ and $5$ ms
+    solution: >-
+      Both means are $5$. A is always $1$ away from its mean, so
+      $\mathrm{Var}(A) = 1^2 = 1$. B is always $5$ away, so
+      $\mathrm{Var}(B) = 5^2 = 25$. The shortcut agrees:
+      $E[B^2] - (E[B])^2 = 50 - 25 = 25$. The standard deviation is the square
+      root, which puts the spread back in milliseconds.
+
+  - skill: variance
+    text: >-
+      A request's latency $X$, in ms, has mean $40$ and standard deviation $5$.
+      The bill for a request is $Y = 3X + 20$ credits.
+    parts:
+      - Find $E[Y]$.
+      - Find $\mathrm{Var}(Y)$.
+      - Find the standard deviation of $Y$.
+    space: 6.4
+    answer: $E[Y] = 140$; \ $\mathrm{Var}(Y) = 225$; \ standard deviation $15$
+    solution: >-
+      By linearity, $E[Y] = 3(40) + 20 = 140$. For variance,
+      $\mathrm{Var}(aX + b) = a^2\,\mathrm{Var}(X)$: here
+      $\mathrm{Var}(X) = 5^2 = 25$, so $\mathrm{Var}(Y) = 9 \times 25 = 225$
+      and the standard deviation is $15$. Adding $20$ shifts every outcome
+      together, so it changes the mean but not the spread.
+
+  - skill: linear
+    text: >-
+      A random bit string has $10$ bits. Each bit is $0$ or $1$ with
+      probability $\tfrac{1}{2}$, independently. Let $C$ count the positions
+      $i$ from $1$ to $9$ where bits $i$ and $i + 1$ are both $1$. For example,
+      \texttt{0111001100} has $C = 3$. Find $E[C]$.
+    space: 6.8
+    answer: $E[C] = \tfrac{9}{4} = 2.25$
+    solution: >-
+      Let $I_i = 1$ if bits $i$ and $i + 1$ are both $1$. Then
+      $E[I_i] = \tfrac{1}{2} \cdot \tfrac{1}{2} = \tfrac{1}{4}$, and
+      $C = I_1 + \dots + I_9$. Neighbouring indicators share a bit, so they
+      are dependent, but linearity does not care:
+      $E[C] = 9 \times \tfrac{1}{4} = \tfrac{9}{4}$.

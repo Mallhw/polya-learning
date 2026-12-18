@@ -33,7 +33,7 @@
 
 % \lessonhead{small label}{title}{drawing}
 \newcommand{\lessonhead}[3]{%
-  \begin{minipage}[b]{0.62\textwidth}
+  \begin{minipage}[b]{0.62\textwidth}\raggedright\hyphenpenalty=10000  % never hyphenate a title
     \leavevmode{\sffamily\bfseries\color{polyablue}#1}\\[0.5em]
     {\fontsize{31}{34}\selectfont\bfseries #2}
   \end{minipage}\hfill

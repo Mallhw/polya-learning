@@ -1,0 +1,250 @@
+title: Discrete distributions
+subject: CS109 · Unit 4
+
+# Each skill is one idea the problems test. `polya check` reports misses per skill.
+skills:
+  story: Recognise which distribution a word problem describes
+  binomial: The binomial counts successes in n independent trials with the same p
+  poisson: The Poisson counts rare events in a fixed interval with rate lambda
+  waiting: The geometric and negative binomial count trials until a success
+  moments: Use the mean and variance of each distribution
+
+# One entry per beat of the video. `say` is what the voice reads, so numbers and
+# symbols are spelled the way they should be spoken.
+narration:
+  - id: hook
+    skill: story
+    say: >-
+      A server drops each request with probability one in ten, independently
+      of the others. You send twenty requests. How many of them get dropped?
+      And how many requests go by until the first drop? Before we go on,
+      guess both numbers.
+  - id: bernoulli
+    skill: binomial
+    say: >-
+      Start with a single request. It is dropped with probability p, or it
+      gets through. That one yes or no trial is called a Bernoulli.
+  - id: binomial
+    skill: binomial
+    say: >-
+      Now add up twenty of those trials. The number of drops is binomial.
+      The chance of exactly k drops is n choose k, times p to the k, times
+      one minus p to the n minus k. The mean is n times p, which here is
+      two drops.
+  - id: poisson
+    skill: poisson
+    say: >-
+      Make n huge and p tiny, but keep n times p fixed at two. The bars
+      barely move. That limit is the Poisson, which counts rare events in a
+      fixed interval. It needs only the average rate, lambda, and lambda is
+      both its mean and its variance.
+  - id: geometric
+    skill: waiting
+    say: >-
+      The second question is about waiting. The number of trials until the
+      first drop is geometric. Each bar is nine tenths of the one before it,
+      and the mean is one over p, so ten requests. Wait for the third drop
+      instead, and you get the negative binomial.
+  - id: decide
+    skill: story
+    say: >-
+      So ask what the question counts. Successes in n trials is binomial.
+      Events in an interval is Poisson. Trials until a success is geometric.
+      Recognise the story, and the formula follows. Now, try the problems.
+
+# Small drawing beside the title of the workbook (TikZ): the binomial(20, 0.1) bars.
+art: |
+  \begin{tikzpicture}[x=0.52cm,y=7.5cm]
+    \foreach \k/\h in {0/0.1216,1/0.2702,2/0.2852,3/0.1901,4/0.0898,5/0.0319,6/0.0089,7/0.0020}
+      \fill[polyablue!75] (\k+0.12,0) rectangle (\k+0.88,\h);
+    \draw[black,line width=0.6pt] (0,0) -- (8.2,0);
+  \end{tikzpicture}
+
+# Problems climb from recognising the story, to computing with it, to using it
+# somewhere new. Every number in `answer` was checked with scipy and a simulation.
+problems:
+  - skill: story
+    text: >-
+      Name the distribution of each random variable and give its parameters.
+      Do not compute anything.
+    parts:
+      - >-
+        The number of corrupted bits in a 64-bit word, when each bit is
+        corrupted independently with probability $0.01$.
+      - >-
+        The number of login attempts up to and including the first one that
+        succeeds, when each attempt succeeds independently with probability $0.3$.
+      - >-
+        The number of requests that reach a server in one second, when
+        requests arrive at random at an average rate of 12 per second.
+      - >-
+        The number of rolls of a fair die needed to see a six for the third time.
+      - >-
+        The indicator that one particular packet is lost, when a packet is
+        lost with probability $0.02$.
+    space: 3.6
+    answer: >-
+      (a) $\mathrm{Bin}(64,\,0.01)$ \ (b) $\mathrm{Geo}(0.3)$ \ (c) $\mathrm{Poi}(12)$
+      \ (d) $\mathrm{NegBin}(3,\,\tfrac16)$ \ (e) $\mathrm{Ber}(0.02)$
+    solution: >-
+      Ask what is being counted. A count of successes in a fixed number of
+      independent trials is binomial. A count of events in a fixed interval,
+      known only through an average rate, is Poisson. A count of trials until
+      the first success is geometric, and until the $r$-th success it is
+      negative binomial. A single yes-or-no trial is a Bernoulli.
+
+  - skill: binomial
+    text: >-
+      A sender transmits 8 packets. Each one is lost independently with
+      probability $0.25$. What is the probability that exactly 2 packets are lost?
+    space: 4.4
+    answer: $\dbinom{8}{2}(0.25)^2(0.75)^6 = \dfrac{5103}{16384} \approx 0.3115$
+    solution: >-
+      The number of lost packets is $\mathrm{Bin}(8,\,0.25)$: a fixed number of
+      independent trials with the same $p$. There are $\binom82 = 28$ ways to
+      choose which two packets are lost, and each such pattern has probability
+      $(0.25)^2(0.75)^6$.
+
+  - skill: moments
+    text: >-
+      A 500-bit message crosses a noisy channel that flips each bit
+      independently with probability $0.02$. Let $X$ be the number of flipped bits.
+    parts:
+      - Find $E[X]$.
+      - Find $\mathrm{Var}(X)$ and the standard deviation of $X$.
+    space: 6.2
+    answer: >-
+      $E[X] = 10$; \ $\mathrm{Var}(X) = 9.8$, \ $\mathrm{SD}(X) = \sqrt{9.8} \approx 3.130$
+    solution: >-
+      $X \sim \mathrm{Bin}(500,\,0.02)$, so $E[X] = np = 500 \cdot 0.02 = 10$ and
+      $\mathrm{Var}(X) = np(1-p) = 10 \cdot 0.98 = 9.8$. The standard deviation
+      is the square root of the variance.
+
+  - skill: poisson
+    text: >-
+      A service logs errors at random at an average rate of 3 per hour. Model
+      the number of errors in an hour as a Poisson random variable.
+    parts:
+      - What is the probability of no errors in the next hour?
+      - What is the probability of at least 2 errors in the next hour?
+    space: 6.6
+    answer: >-
+      (a) $e^{-3} \approx 0.0498$ \quad (b) $1 - 4e^{-3} \approx 0.8009$
+    solution: >-
+      With $\lambda = 3$, $P(X = k) = e^{-3}\,3^k/k!$, so $P(X=0) = e^{-3}$ and
+      $P(X=1) = 3e^{-3}$. ``At least 2'' is the complement of ``0 or 1'':
+      $1 - e^{-3} - 3e^{-3} = 1 - 4e^{-3}$.
+
+  - skill: waiting
+    text: >-
+      Each attempt to upload a file succeeds independently with probability
+      $0.2$. The client retries until an attempt succeeds.
+    parts:
+      - What is the probability that the first success is on the 4th attempt?
+      - What is the expected number of attempts?
+      - What is the probability that more than 5 attempts are needed?
+    space: 6.2
+    answer: >-
+      (a) $(0.8)^3(0.2) = 0.1024$ \quad (b) $1/0.2 = 5$ \quad (c) $(0.8)^5 \approx 0.3277$
+    solution: >-
+      The number of attempts is $\mathrm{Geo}(0.2)$. The first success is on
+      attempt 4 exactly when three failures are followed by a success. The
+      mean of a geometric is $1/p$. More than 5 attempts are needed exactly
+      when the first 5 attempts all fail, so no sum is required.
+
+  - skill: waiting
+    text: >-
+      A job in a retry loop succeeds on each attempt independently with
+      probability $0.25$. A classmate says: ``The geometric has mean $1/p$, so
+      I expect 4 failed attempts before the job succeeds.''
+    parts:
+      - What is wrong with this claim? Give the correct expected number of failures.
+      - What is the probability of exactly 2 failures before the first success?
+    space: 5.8
+    answer: >-
+      (a) $1/p - 1 = 3$ failures \quad (b) $(0.75)^2(0.25) = \tfrac{9}{64} \approx 0.1406$
+    solution: >-
+      $1/p = 4$ is the expected number of \emph{trials}, and that count includes
+      the final successful one. The failures are the trials minus one, so their
+      mean is $4 - 1 = 3$. Exactly 2 failures means fail, fail, succeed. Always
+      check whether a question counts trials until the success or failures
+      before it.
+
+  - skill: binomial
+    text: >-
+      A rack holds 10 drives, and exactly 3 of them are faulty. A technician
+      pulls 4 different drives at random. A classmate models the number of
+      faulty drives pulled as $\mathrm{Bin}(4,\,0.3)$.
+    parts:
+      - Which requirement of the binomial fails here?
+      - Find the correct probability that exactly 1 of the 4 drives is faulty.
+    space: 7.0
+    answer: >-
+      (a) The trials are not independent \quad
+      (b) $\dfrac{\binom31\binom73}{\binom{10}{4}} = \dfrac{105}{210} = 0.500$
+    solution: >-
+      The drives are pulled without replacement, so each pull changes the
+      chance for the next one: the trials are not independent. Count instead.
+      There are $\binom{10}{4} = 210$ equally likely sets of 4 drives, and
+      $\binom31\binom73 = 3 \cdot 35 = 105$ of them hold exactly one faulty
+      drive. The binomial would have given $0.4116$, which is wrong.
+
+  - skill: poisson
+    text: >-
+      An advert is shown to 2{,}000 users. Each user clicks it independently
+      with probability $0.001$.
+    parts:
+      - What is the exact distribution of the number of clicks?
+      - >-
+        Use a Poisson approximation to estimate the probability of at least
+        3 clicks.
+    space: 7.0
+    answer: >-
+      (a) $\mathrm{Bin}(2000,\,0.001)$ \quad
+      (b) $\lambda = 2$: \ $1 - 5e^{-2} \approx 0.3233$
+    solution: >-
+      With $n$ large and $p$ small, the binomial is close to a Poisson with
+      $\lambda = np = 2$. Then $P(X \le 2) = e^{-2}\left(1 + 2 + \tfrac{2^2}{2!}\right) = 5e^{-2}$,
+      and the answer is the complement. The exact binomial value is also
+      $0.3233$ to four places.
+
+  - skill: waiting
+    text: >-
+      A client needs 3 successful handshakes with a server. Each handshake
+      attempt succeeds independently with probability $0.6$.
+    parts:
+      - >-
+        What is the probability that the third success happens on exactly
+        the 5th attempt?
+      - What is the expected number of attempts needed?
+    space: 5.2
+    answer: >-
+      (a) $\dbinom{4}{2}(0.6)^3(0.4)^2 = 0.20736 \approx 0.2074$ \quad (b) $3/0.6 = 5$
+    solution: >-
+      The number of attempts is $\mathrm{NegBin}(3,\,0.6)$. The 5th attempt must
+      be a success, and the first 4 attempts must hold exactly 2 successes,
+      which can happen in $\binom42 = 6$ ways. Each of the 3 successes takes
+      $1/p$ attempts on average, so the mean is $r/p = 5$.
+
+  - skill: story
+    text: >-
+      Requests reach a server at random at an average rate of 2 per second,
+      and the counts in different seconds are independent Poisson random variables.
+    parts:
+      - What is the probability of exactly 5 requests in a 3-second window?
+      - >-
+        A minute is split into 60 one-second slots. What is the expected
+        number of slots with no requests?
+      - >-
+        Starting now, what is the probability that the first slot with no
+        requests is the 4th one?
+    space: 6.4
+    answer: >-
+      (a) $e^{-6}\,\dfrac{6^5}{5!} \approx 0.1606$ \quad (b) $60e^{-2} \approx 8.120$
+      \quad (c) $(1-e^{-2})^3 e^{-2} \approx 0.0875$
+    solution: >-
+      A longer interval scales the rate: 3 seconds gives $\lambda = 6$. One slot
+      is empty with probability $q = e^{-2} \approx 0.1353$, so the number of
+      empty slots is $\mathrm{Bin}(60,\,q)$ with mean $60q$. The index of the
+      first empty slot is $\mathrm{Geo}(q)$, so it equals 4 with probability
+      $(1-q)^3 q$. One setting, three different stories.

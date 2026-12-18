@@ -1,0 +1,315 @@
+title: Estimation and machine learning
+subject: CS109 · Unit 8
+
+# Each skill is one idea the problems test. `polya check` reports misses per skill.
+skills:
+  likelihood: The likelihood is the probability of the data, read as a function of the parameter
+  mle: The maximum likelihood estimate is the peak of the log likelihood
+  map: A prior pulls the estimate and keeps it away from exactly 0 or 1
+  bayes: Naive Bayes multiplies a prior by one likelihood per feature
+  logistic: Logistic regression squashes a weighted sum into a probability and learns by gradient ascent
+
+# One entry per beat of the video. `say` is what the voice reads, so numbers and
+# symbols are spelled the way they should be spoken.
+narration:
+  - id: hook
+    skill: likelihood
+    say: >-
+      A coin lands heads seven times in ten flips. You do not know its bias.
+      Which probability of heads makes that data most likely?
+      Before we go on, guess a number between zero and one.
+  - id: likelihood
+    skill: likelihood
+    say: >-
+      For each possible bias p, compute the probability of the data: p to the
+      seventh, times one minus p, cubed. That is the likelihood, a function of p.
+      It peaks at zero point seven, the fraction of heads. That peak is the
+      maximum likelihood estimate.
+  - id: log
+    skill: mle
+    say: >-
+      Products of many small numbers are awkward, so take the log. The log
+      likelihood turns the product into a sum, and its peak stays in exactly
+      the same place.
+  - id: map
+    skill: map
+    say: >-
+      With little data, the peak can be extreme. Three heads in three flips says
+      tails never happens. A beta prior acts like imaginary flips: one extra head
+      and one extra tail. The peak moves from one, down to zero point eight.
+  - id: bayes
+    skill: bayes
+    say: >-
+      To classify, naive Bayes pretends the features are independent given the
+      label. For each class, multiply the prior by one likelihood per feature.
+      Then pick the class with the bigger product.
+  - id: sigmoid
+    skill: logistic
+    say: >-
+      Logistic regression takes a weighted sum of the features, and squashes it
+      through the sigmoid, an S shaped curve. The output is the probability that
+      the label is one.
+  - id: ascent
+    skill: logistic
+    say: >-
+      To train it, climb the log likelihood hill. Each step nudges every weight
+      by the error, the label minus the prediction, times its feature. The steps
+      shrink near the top. Now, try the problems.
+
+# Small drawing beside the title of the workbook: a likelihood curve and its peak.
+art: |
+  \begin{tikzpicture}[x=4cm,y=0.95cm]
+    \draw[polyablue!45,line width=0.8pt,dashed] (0.7,0) -- (0.7,2.22);
+    \draw[polyablue,line width=1.2pt,domain=0:1,samples=60,smooth] plot (\x,{1000*(\x)^7*(1-\x)^3});
+    \fill[polyablue] (0.7,2.22) circle (1.6pt);
+    \draw[black,line width=0.6pt] (0,2.5) -- (0,0) -- (1.05,0);
+  \end{tikzpicture}
+
+# Problems climb from recognising the idea, to computing with it, to using it
+# somewhere new. `text`, `parts`, `answer` and `solution` are LaTeX. `space` is the
+# height of the dotted work area in cm.
+problems:
+  - skill: likelihood
+    text: >-
+      A coin with unknown bias $p$ (its probability of heads) is flipped three
+      times and lands heads, tails, heads.
+    parts:
+      - Write the likelihood $L(p)$ of this data.
+      - >-
+        Evaluate $L$ at $p = \tfrac12$ and at $p = \tfrac23$. Which of the two
+        values explains the data better?
+      - >-
+        A friend says: ``$L(\tfrac23) \approx 0.148$, so there is about a 15\%
+        chance that the coin's bias is $\tfrac23$.'' What is wrong with that
+        sentence?
+    space: 4.0
+    answer: >-
+      $L(p) = p^2(1-p)$; \ $L(\tfrac12) = \tfrac18 = 0.125$, \
+      $L(\tfrac23) = \tfrac{4}{27} \approx 0.148$, so $\tfrac23$ explains it
+      better; \ $L$ is the probability of the data, not of $p$
+    solution: >-
+      The flips are independent, so multiply $p \cdot (1-p) \cdot p$. The
+      likelihood answers ``if the bias were $p$, how probable is this data?''
+      It is $P(\text{data} \mid p)$, not $P(p \mid \text{data})$. It is not even
+      a distribution over $p$: its area from $0$ to $1$ is $\tfrac{1}{12}$, not
+      $1$. To talk about the probability of a bias you need a prior and Bayes'
+      rule.
+
+  - skill: mle
+    text: >-
+      A server handles 20 independent requests and 3 of them time out. Each
+      request times out with the same unknown probability $p$.
+    parts:
+      - Write the log likelihood $LL(p)$. You may drop any term that does not contain $p$.
+      - Set its derivative to zero and solve for the maximum likelihood estimate $\hat p$.
+    space: 4.0
+    answer: >-
+      $LL(p) = 3 \ln p + 17 \ln(1-p)$; \ $\hat p = \tfrac{3}{20} = 0.15$
+    solution: >-
+      The likelihood is $p^3(1-p)^{17}$ times a constant, and the log turns the
+      product into a sum. The derivative is $\tfrac{3}{p} - \tfrac{17}{1-p}$.
+      Setting it to zero gives $3(1-p) = 17p$, so $p = \tfrac{3}{20}$: the
+      fraction of requests that timed out.
+
+  - skill: mle
+    text: >-
+      The number of bug reports a team receives in a week is modelled as
+      Poisson with unknown rate $\lambda$. Five weeks of data:
+      \par\smallskip
+      \begin{tabular}{@{}l|ccccc@{}}
+      Week & 1 & 2 & 3 & 4 & 5 \\ \hline
+      Reports & 2 & 0 & 3 & 1 & 4
+      \end{tabular}
+    parts:
+      - What is the maximum likelihood estimate $\hat\lambda$?
+      - >-
+        Using $\hat\lambda$, estimate the probability that next week brings
+        exactly one report. Use $e^{-2} \approx 0.135$.
+    space: 5.0
+    answer: >-
+      $\hat\lambda = 2$; \ $P(X = 1) = 2e^{-2} \approx 0.27$
+    solution: >-
+      For Poisson data the log likelihood is
+      $\sum_i (x_i \ln\lambda - \lambda)$ plus a constant. Its derivative
+      $\tfrac{1}{\lambda}\sum_i x_i - n$ is zero at the sample mean,
+      $\hat\lambda = \tfrac{10}{5} = 2$. Then
+      $P(X = 1) = \tfrac{2^1 e^{-2}}{1!} \approx 2 \cdot 0.135 = 0.27$.
+
+  - skill: mle
+    text: >-
+      A scale's readings of one object are modelled as normal with unknown
+      mean $\mu$ and a known standard deviation. Four readings, in grams:
+      $4.1,\ 3.9,\ 4.3,\ 3.7$.
+    parts:
+      - What is the maximum likelihood estimate $\hat\mu$?
+      - A fifth reading of $5.0$ arrives. What is the new estimate?
+      - Does either answer depend on the value of the standard deviation?
+    space: 5.0
+    answer: >-
+      $\hat\mu = 4.0$; \ with the fifth reading $\hat\mu = \tfrac{21}{5} = 4.2$; \ no
+    solution: >-
+      The normal log likelihood is a constant minus
+      $\tfrac{1}{2\sigma^2}\sum_i (x_i - \mu)^2$, so maximising it means
+      minimising the sum of squared distances, which the sample mean does. The
+      readings sum to $16$, giving $\tfrac{16}{4} = 4.0$, then
+      $\tfrac{21}{5} = 4.2$. The factor $\tfrac{1}{2\sigma^2}$ scales the hill
+      but does not move its peak.
+
+  - skill: map
+    text: >-
+      A new coin is flipped three times and lands heads every time.
+    parts:
+      - What is the maximum likelihood estimate of its bias $p$?
+      - According to that estimate, what is the probability that the next flip is tails? Why is that a risky thing to believe?
+      - >-
+        Start instead from a $\text{Beta}(2,2)$ prior. The posterior is
+        $\text{Beta}(5,2)$, and the mode of $\text{Beta}(a,b)$ is
+        $\tfrac{a-1}{a+b-2}$. What is the maximum a posteriori estimate?
+    space: 5.2
+    answer: >-
+      $\hat p_{\text{MLE}} = 1$; \ it says tails has probability $0$; \
+      $\hat p_{\text{MAP}} = \tfrac45 = 0.8$
+    solution: >-
+      The likelihood $p^3$ keeps rising until $p = 1$, so the estimate claims
+      tails is impossible after only three flips. The $\text{Beta}(2,2)$ prior
+      acts like one imaginary head and one imaginary tail, so the estimate
+      becomes $\tfrac{3+1}{3+2} = \tfrac{5-1}{5+2-2} = \tfrac45$. That is
+      Laplace smoothing, and it can never give exactly $0$ or $1$.
+
+  - skill: map
+    text: >-
+      A food app ranks restaurants by the estimated probability $p$ that a
+      diner leaves a positive review. Restaurant A has 2 reviews, both
+      positive. Restaurant B has 100 reviews, 90 of them positive.
+    parts:
+      - Which restaurant ranks first under maximum likelihood estimates?
+      - >-
+        Recompute both estimates with Laplace smoothing (add one imaginary
+        positive and one imaginary negative review to each restaurant). Which
+        ranks first now?
+    space: 5.2
+    answer: >-
+      MLE: A ($1.0$ against $0.9$). \ Laplace: A $= \tfrac34 = 0.75$,
+      B $= \tfrac{91}{102} \approx 0.892$, so B ranks first
+    solution: >-
+      Maximum likelihood gives $\tfrac22 = 1$ and $\tfrac{90}{100} = 0.9$, so
+      two lucky reviews beat a long record. Smoothing gives
+      $\tfrac{2+1}{2+2} = \tfrac34$ and $\tfrac{90+1}{100+2} = \tfrac{91}{102}$.
+      The prior moves a small sample a lot and a large sample hardly at all,
+      which matches how little two reviews really tell us about restaurant A.
+
+  - skill: bayes
+    text: >-
+      A naive Bayes spam filter has learned these probabilities. It assumes the
+      two words appear independently once the class is known.
+      \par\smallskip
+      \begin{tabular}{@{}l|ccc@{}}
+      Class $y$ & $P(y)$ & $P(\text{``free'' appears} \mid y)$ & $P(\text{``meeting'' appears} \mid y)$ \\ \hline
+      spam & 0.4 & 0.6 & 0.1 \\
+      not spam & 0.6 & 0.1 & 0.5
+      \end{tabular}
+      \par\smallskip
+      A new email contains ``free'' and does not contain ``meeting''.
+    parts:
+      - Compute prior times likelihoods for each class. Which class wins?
+      - What is $P(\text{spam} \mid \text{email})$?
+    space: 3.2
+    answer: >-
+      spam: $0.216$, \ not spam: $0.030$, so spam; \
+      $P(\text{spam} \mid \text{email}) = \tfrac{36}{41} \approx 0.878$
+    solution: >-
+      Assuming the words are independent given the class is what lets us
+      multiply one probability per word. ``Meeting'' is absent, so use one
+      minus its probability. Spam:
+      $0.4 \cdot 0.6 \cdot 0.9 = 0.216$. Not spam:
+      $0.6 \cdot 0.1 \cdot 0.5 = 0.030$. The two scores are the joint
+      probabilities of each class with this email, so divide by their sum:
+      $\tfrac{0.216}{0.246} = \tfrac{36}{41}$.
+
+  - skill: bayes
+    text: >-
+      A naive Bayes filter is trained on 10 emails: 4 spam and 6 not spam. The
+      table counts how many emails of each class contain each word.
+      \par\smallskip
+      \begin{tabular}{@{}l|ccc@{}}
+      Class & Emails & contain ``free'' & contain ``lunch'' \\ \hline
+      spam & 4 & 3 & 0 \\
+      not spam & 6 & 1 & 3
+      \end{tabular}
+      \par\smallskip
+      A new email contains both ``free'' and ``lunch''. Use the priors
+      $0.4$ and $0.6$ throughout.
+    parts:
+      - >-
+        Estimate each word probability by maximum likelihood (count divided by
+        emails) and compute the two class scores. What probability of spam
+        results, and what caused it?
+      - >-
+        Redo the word probabilities with Laplace smoothing: add 1 to each word
+        count and 2 to each class's email count. Compute the two scores and
+        $P(\text{spam} \mid \text{email})$.
+    space: 3.6
+    answer: >-
+      (a) spam $0$, not spam $\tfrac{1}{20} = 0.05$, so $P(\text{spam}) = 0$,
+      caused by the single zero count. \
+      (b) spam $\tfrac{2}{45} \approx 0.044$, not spam $\tfrac{3}{40} = 0.075$,
+      \ $P(\text{spam} \mid \text{email}) = \tfrac{16}{43} \approx 0.372$
+    solution: >-
+      Unsmoothed, spam scores $0.4 \cdot \tfrac34 \cdot \tfrac04 = 0$ and not
+      spam scores $0.6 \cdot \tfrac16 \cdot \tfrac36 = 0.05$. One word never
+      seen in four spam emails multiplies everything by zero, so no other
+      evidence can ever matter. Smoothed, spam scores
+      $0.4 \cdot \tfrac46 \cdot \tfrac16 = \tfrac{2}{45}$ and not spam scores
+      $0.6 \cdot \tfrac28 \cdot \tfrac48 = \tfrac{3}{40}$. The email is still
+      labelled not spam, but spam keeps a real probability:
+      $\tfrac{2/45}{2/45 + 3/40} = \tfrac{16}{43}$.
+
+  - skill: logistic
+    text: >-
+      A logistic regression model predicts whether a student passes an exam
+      from $x_1$, the hours studied, and $x_2$, the number of classes missed:
+      \[ P(\text{pass} \mid x) = \sigma(-1 + 0.5\,x_1 - x_2),
+      \qquad \sigma(z) = \frac{1}{1 + e^{-z}}. \]
+    parts:
+      - A student studied 4 hours and missed 1 class. What is the predicted probability of passing?
+      - >-
+        Another student studied 6 hours and missed no classes. What is the
+        predicted probability of passing, and of failing? Use
+        $\sigma(2) \approx 0.881$.
+      - Which weight says that missing class hurts, and how can you tell?
+    space: 3.6
+    answer: >-
+      (a) $\sigma(0) = 0.5$; \ (b) pass $\approx 0.881$, fail $\approx 0.119$; \
+      (c) the weight $-1$ on $x_2$, because it is negative
+    solution: >-
+      The weighted sum is $-1 + 2 - 1 = 0$, and $\sigma(0) = \tfrac{1}{1+1} = 0.5$.
+      For the second student it is $-1 + 3 - 0 = 2$, so passing has probability
+      $\sigma(2) \approx 0.881$ and failing $1 - 0.881 = 0.119$. A negative
+      weight lowers the sum as its feature grows, and the sigmoid is
+      increasing, so the probability falls.
+
+  - skill: logistic
+    text: >-
+      A logistic regression model has weights $\theta_0 = -1$ and
+      $\theta_1 = 1$, with $x_0 = 1$ always. One training example has
+      $x_1 = 2$ and label $y = 0$. Gradient ascent updates each weight by
+      \[ \theta_j \leftarrow \theta_j + \eta\,\bigl(y - \sigma(\theta \cdot x)\bigr)\,x_j . \]
+      Use the step size $\eta = 0.1$ and $\sigma(1) \approx 0.731$.
+    parts:
+      - What does the model predict for $P(Y = 1 \mid x)$ before the update?
+      - Take one gradient ascent step on this example. What are the new weights?
+      - Compute the new weighted sum $\theta \cdot x$ for this example. Did the prediction move towards the label?
+    space: 4.0
+    answer: >-
+      (a) $\sigma(1) \approx 0.731$; \
+      (b) $\theta_0 \approx -1.0731$, $\theta_1 \approx 0.8538$; \
+      (c) $\theta \cdot x \approx 0.6345 < 1$, so yes, the prediction fell towards $0$
+    solution: >-
+      The weighted sum is $-1 + 1 \cdot 2 = 1$. The error is
+      $y - \sigma(1) = -0.731$, so $\theta_0$ changes by
+      $0.1 \cdot (-0.731) \cdot 1 = -0.0731$ and $\theta_1$ by
+      $0.1 \cdot (-0.731) \cdot 2 = -0.1462$. The new sum is
+      $-1.0731 + 2 \cdot 0.8538 = 0.6345$. A smaller sum means a smaller
+      sigmoid (about $0.65$), closer to the label $0$. Repeating such steps
+      over all the training examples is how the model climbs the log
+      likelihood.

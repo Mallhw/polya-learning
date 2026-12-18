@@ -1,0 +1,256 @@
+title: Conditional probability
+subject: CS109 · Unit 2
+
+# Each skill is one idea the problems test. `polya check` reports misses per skill.
+skills:
+  counting: Count equally likely outcomes, and use inclusion-exclusion for A or B
+  conditional: Conditioning on B shrinks the sample space to B
+  independence: Independent means the evidence changes nothing, which is not mutually exclusive
+  total: The law of total probability adds up every way an event can happen
+  bayes: Bayes' theorem turns P(B given A) into P(A given B)
+
+# One entry per beat of the video. `say` is what the voice reads, so numbers and
+# symbols are spelled the way they should be spoken.
+narration:
+  - id: hook
+    skill: bayes
+    say: >-
+      A spam filter flags ninety percent of spam. It also flags five percent of
+      good mail by mistake. Only two percent of all mail is spam. An email just
+      got flagged. Before we go on, guess. What is the probability that it
+      really is spam?
+  - id: population
+    skill: total
+    say: >-
+      Picture one thousand emails as dots. Two percent are spam, so twenty dots
+      are red. The filter flags eighteen of those twenty. But it also flags five
+      percent of the nine hundred eighty good ones, and that is forty-nine
+      false alarms.
+  - id: condition
+    skill: conditional
+    say: >-
+      Now use the evidence. The email was flagged, so throw away every dot that
+      was not. Conditioning shrinks the sample space to the sixty-seven flagged
+      emails. Only eighteen of them are spam. That is about twenty-seven
+      percent, not ninety.
+  - id: bayes
+    skill: bayes
+    say: >-
+      Name the pieces, and you have Bayes' theorem. The probability of spam
+      given a flag is the probability of a flag given spam, times the
+      probability of spam, divided by the total probability of a flag. That
+      total adds both ways to be flagged: true alarms plus false alarms.
+  - id: independence
+    skill: independence
+    say: >-
+      One more idea. Two events are independent when the evidence changes
+      nothing. The probability of A given B is just the probability of A.
+      Inside B, A takes up the same share as it did before.
+  - id: outro
+    skill: conditional
+    say: >-
+      So whenever you learn something new, ask what it rules out, and count
+      what is left. Now, try the problems.
+
+# Small drawing beside the title of the workbook (TikZ). Optional.
+art: |
+  \begin{tikzpicture}[x=0.34cm,y=0.34cm]
+    \foreach \i in {0,...,11} \foreach \j in {0,...,5} \fill[polyablue!22] (\i,\j) circle (1.7pt);
+    \foreach \i/\j in {0/5,0/4,0/3,1/5,1/4,3/3,2/5} \fill[polyablue] (\i,\j) circle (1.7pt);
+    \draw[polyablue,line width=0.9pt,rounded corners=2pt] (-0.55,2.45) rectangle (3.55,5.55);
+  \end{tikzpicture}
+
+# Problems climb from recognising the idea, to computing with it, to using it
+# somewhere new. `text`, `parts`, `answer` and `solution` are LaTeX. `space` is the
+# height of the dotted work area in cm.
+problems:
+  - skill: counting
+    text: >-
+      You roll two fair six-sided dice, one red and one green. Let $A$ be the
+      event that the sum is $8$, and let $B$ be the event that both dice show
+      an even number.
+    parts:
+      - Find $P(A)$ and $P(B)$.
+      - Find $P(A \text{ and } B)$.
+      - Find $P(A \text{ or } B)$.
+    space: 5.2
+    answer: >-
+      $P(A) = \tfrac{5}{36}$, \ $P(B) = \tfrac{9}{36} = \tfrac14$, \
+      $P(A \text{ and } B) = \tfrac{3}{36} = \tfrac{1}{12}$, \
+      $P(A \text{ or } B) = \tfrac{11}{36} \approx 0.306$
+    solution: >-
+      All $36$ ordered rolls are equally likely, so count. Five rolls sum to
+      $8$: $(2,6)$, $(3,5)$, $(4,4)$, $(5,3)$ and $(6,2)$. Nine rolls are even-even, and
+      three of the five sums are even-even. Inclusion-exclusion subtracts the
+      overlap that was counted twice: $\tfrac{5 + 9 - 3}{36} = \tfrac{11}{36}$.
+
+  - skill: conditional
+    text: >-
+      A 4-bit string is chosen uniformly at random from all $16$ possibilities.
+      You are told that it contains at least one \texttt{1}. Given that, what
+      is the probability that its first bit is \texttt{1}?
+    space: 5.2
+    answer: $\dfrac{8}{15} \approx 0.533$
+    solution: >-
+      The evidence rules out only \texttt{0000}, so the sample space shrinks to
+      $15$ equally likely strings. Eight strings start with \texttt{1}, and all
+      of them survive. So the answer is $\tfrac{8}{15}$, a little more than
+      the $\tfrac12$ you had before the evidence.
+
+  - skill: conditional
+    text: >-
+      A rack holds $10$ drives, and exactly $3$ of them are faulty. A
+      technician pulls out three drives one at a time, at random, without
+      putting any back.
+    parts:
+      - >-
+        Given that the first two drives pulled are healthy, what is the
+        probability that the third is faulty?
+      - What is the probability that all three drives pulled are healthy?
+    space: 6.0
+    answer: $\dfrac{3}{8} = 0.375$; \quad $\dfrac{7}{24} \approx 0.292$
+    solution: >-
+      After two healthy drives are gone, $8$ drives remain and $3$ are faulty,
+      so (a) is $\tfrac38$. For (b) use the chain rule, shrinking the rack
+      after each pull:
+      $\tfrac{7}{10} \cdot \tfrac{6}{9} \cdot \tfrac{5}{8} = \tfrac{7}{24}$.
+
+  - skill: independence
+    text: >-
+      Events $A$ and $B$ have $P(A) = 0.3$ and $P(B) = 0.4$.
+    parts:
+      - >-
+        Suppose $A$ and $B$ are \emph{mutually exclusive}. Find
+        $P(A \text{ or } B)$ and $P(A \mid B)$.
+      - >-
+        Suppose instead $A$ and $B$ are \emph{independent}. Find
+        $P(A \text{ and } B)$, $P(A \text{ or } B)$ and $P(A \mid B)$.
+      - Can these two events be both mutually exclusive and independent?
+    space: 6.4
+    answer: >-
+      (a) $0.7$ and $0$. \ (b) $0.12$, \ $0.58$ and $0.3$. \ (c) No
+    solution: >-
+      Mutually exclusive means no overlap, so the probabilities add to $0.7$,
+      and once $B$ happens $A$ is impossible: $P(A \mid B) = 0$. Independent
+      means $P(A \text{ and } B) = 0.3 \cdot 0.4 = 0.12$, so
+      $P(A \text{ or } B) = 0.3 + 0.4 - 0.12 = 0.58$ and $P(A \mid B) = P(A) = 0.3$.
+      The two ideas are nearly opposites: exclusive events carry the strongest
+      possible evidence about each other, and the overlap cannot be both $0$
+      and $0.12$.
+
+  - skill: independence
+    text: >-
+      A message must cross link $A$, and then cross either link $B$ or link
+      $C$ (one of the two is enough). Link $A$ works with probability $0.9$,
+      link $B$ with probability $0.8$, and link $C$ with probability $0.5$.
+      The links work or fail independently. What is the probability that the
+      message gets through?
+    space: 6.8
+    answer: $0.81 = \dfrac{81}{100}$
+    solution: >-
+      The pair $B$, $C$ fails only if both fail: $0.2 \cdot 0.5 = 0.1$, so at
+      least one works with probability $0.9$. Independence lets you multiply
+      that by the chance that $A$ works: $0.9 \cdot 0.9 = 0.81$.
+
+  - skill: total
+    text: >-
+      A load balancer sends $50\%$ of requests to server $X$, $30\%$ to server
+      $Y$ and $20\%$ to server $Z$. A request fails with probability $1\%$ on
+      $X$, $2\%$ on $Y$ and $5\%$ on $Z$.
+    parts:
+      - What is the probability that a random request fails?
+      - A request has just failed. What is the probability that $Z$ handled it?
+    space: 7.2
+    answer: >-
+      (a) $0.021 = \tfrac{21}{1000}$. \quad (b) $\dfrac{10}{21} \approx 0.476$
+    solution: >-
+      Add up every way to fail:
+      $0.5 \cdot 0.01 + 0.3 \cdot 0.02 + 0.2 \cdot 0.05 = 0.005 + 0.006 + 0.010 = 0.021$.
+      Of that total, the part that came through $Z$ is $0.010$, so
+      $P(Z \mid \text{fail}) = \tfrac{0.010}{0.021} = \tfrac{10}{21}$. Server $Z$
+      handles only a fifth of the traffic but causes almost half of the
+      failures. As a check, the shares for $X$, $Y$ and $Z$ are $\tfrac{5}{21}$,
+      $\tfrac{6}{21}$ and $\tfrac{10}{21}$, which sum to $1$.
+
+  - skill: bayes
+    text: >-
+      On a production line, $1\%$ of chips are defective. A test flags $95\%$
+      of defective chips, and it also flags $2\%$ of good chips.
+    parts:
+      - What is the probability that a random chip is flagged?
+      - A chip is flagged. What is the probability that it is defective?
+      - >-
+        A colleague says: ``The test catches $95\%$ of defects, so a flagged
+        chip is $95\%$ likely to be defective.'' In one sentence, what did
+        they mix up?
+    space: 5.4
+    answer: >-
+      (a) $0.0293$. \quad (b) $\dfrac{95}{293} \approx 0.324$. \quad
+      (c) They swapped $P(\text{flag} \mid \text{defective})$ with
+      $P(\text{defective} \mid \text{flag})$
+    solution: >-
+      Out of $10{,}000$ chips, $100$ are defective and $95$ of those are
+      flagged; $9{,}900$ are good and $198$ of those are flagged. So $293$ are
+      flagged in total, and only $95$ of them are defective:
+      $\tfrac{95}{293} \approx 32\%$. The $95\%$ is the chance of a flag given
+      a defect. The question asks for a defect given a flag, and because good
+      chips are so common their false alarms outnumber the true ones.
+
+  - skill: independence
+    text: >-
+      A bag holds two coins: one fair coin, and one trick coin with heads on
+      both sides. You pick a coin at random and flip that same coin twice.
+    parts:
+      - What is the probability that the first flip is heads?
+      - What is the probability that both flips are heads?
+      - Are the two flips independent? Justify your answer with numbers.
+      - Given that the first flip is heads, what is the probability that the second is heads?
+    space: 5.4
+    answer: >-
+      (a) $\tfrac34$. \quad (b) $\tfrac58$. \quad (c) No:
+      $\tfrac58 \neq \tfrac34 \cdot \tfrac34 = \tfrac{9}{16}$. \quad
+      (d) $\tfrac56 \approx 0.833$
+    solution: >-
+      Split on the coin: $P(H_1) = \tfrac12 \cdot \tfrac12 + \tfrac12 \cdot 1 = \tfrac34$
+      and $P(H_1 \text{ and } H_2) = \tfrac12 \cdot \tfrac14 + \tfrac12 \cdot 1 = \tfrac58$.
+      Then $P(H_2 \mid H_1) = \tfrac{5/8}{3/4} = \tfrac56$, which is more than
+      $\tfrac34$: a first head makes the trick coin more likely. The flips are
+      independent only once you know which coin you hold. That is
+      conditional independence.
+
+  - skill: bayes
+    text: >-
+      Use the chip test from Problem 7 again: $1\%$ of chips are defective,
+      and each run of the test flags a defective chip with probability $0.95$
+      and a good chip with probability $0.02$. Given the chip's true state,
+      separate runs are independent. One chip is tested twice and is flagged
+      both times. What is the probability that it is defective?
+    space: 7.6
+    answer: $\dfrac{9025}{9421} \approx 0.958$
+    solution: >-
+      Given the state, the two runs multiply:
+      $P(\text{two flags} \mid \text{defective}) = 0.95^2 = 0.9025$ and
+      $P(\text{two flags} \mid \text{good}) = 0.02^2 = 0.0004$. Bayes' theorem
+      gives
+      $\tfrac{0.01 \cdot 0.9025}{0.01 \cdot 0.9025 + 0.99 \cdot 0.0004} = \tfrac{0.009025}{0.009421} \approx 0.958$.
+      One flag moved the chance from $1\%$ to $32\%$; a second one moves it
+      to $96\%$.
+
+  - skill: bayes
+    text: >-
+      You are tuning a spam filter. $2\%$ of incoming mail is spam, and the
+      filter flags $90\%$ of spam. Your goal is that a flagged email is spam
+      with probability at least $0.9$. What is the largest fraction $f$ of
+      good mail that the filter can be allowed to flag?
+    space: 7.6
+    answer: $f = \dfrac{1}{490} \approx 0.00204$, about $0.2\%$ of good mail
+    solution: >-
+      By Bayes' theorem
+      $P(\text{spam} \mid \text{flag}) = \tfrac{0.9 \cdot 0.02}{0.9 \cdot 0.02 + 0.98 f} = \tfrac{0.018}{0.018 + 0.98 f}$.
+      Setting this equal to $0.9$ gives $0.018 = 0.0162 + 0.882 f$, so
+      $f = \tfrac{0.0018}{0.882} = \tfrac{1}{490}$. A larger $f$ lowers the
+      answer, so this is the limit. Check with counts: of $49{,}000$ emails,
+      $980$ are spam and $882$ of those are flagged, while $98$ of the
+      $48{,}020$ good ones are flagged, and $\tfrac{882}{980} = 0.9$. When the
+      thing you look for is rare, the false-alarm rate matters far more than
+      the catch rate.

@@ -1,0 +1,264 @@
+title: Continuous distributions
+subject: CS109 · Unit 5
+
+# Each skill is one idea the problems test. `polya check` reports misses per skill.
+skills:
+  density: Probability is area under the density, so one exact point has probability zero
+  cdf: The CDF is the area so far, and subtracting two CDF values gives an interval
+  exponential: The exponential models the wait for an event, and it is memoryless
+  normal: Standardise any normal to Z, then read Phi
+  approx: Approximate a binomial with a normal, using the continuity correction
+
+# One entry per beat of the video. `say` is what the voice reads, so numbers and
+# symbols are spelled the way they should be spoken.
+narration:
+  - id: hook
+    skill: density
+    say: >-
+      A server's response time can be any real number of seconds. So here is a
+      question. What is the probability that a response takes exactly two
+      seconds? Not roughly two seconds, but exactly two. Before we go on, make
+      a guess.
+  - id: bars
+    skill: density
+    say: >-
+      The answer is zero. Slice time into bars, and the area of each bar is a
+      probability. Make the bars thinner and thinner, and they melt into a
+      curve, called the density. One exact point is a bar with no width, so it
+      has no area.
+  - id: area
+    skill: cdf
+    say: >-
+      Probability is area under the density. The chance of landing between a
+      and b is the shaded area between them. The cumulative distribution
+      function, F of x, is all the area to the left of x. So the area between
+      is F of b, minus F of a.
+  - id: expo
+    skill: exponential
+    say: >-
+      The exponential models waiting. If requests arrive at a rate of lambda
+      per second, the chance you wait longer than t is e to the minus lambda t.
+      And it is memoryless. The time you have already waited tells you nothing
+      about how much longer you will wait.
+  - id: normal
+    skill: normal
+    say: >-
+      The normal is the bell curve, set by its mean, mu, and its standard
+      deviation, sigma. Every normal is the same shape, moved and stretched.
+      So slide it and scale it onto the standard one. z equals x minus mu,
+      over sigma. Then one table, called phi, answers everything.
+  - id: approx
+    skill: approx
+    say: >-
+      Even a binomial count, with enough trials, looks normal. Just widen each
+      whole number by one half on either side first. Now, try the problems.
+
+# Small drawing beside the title of the workbook (TikZ). Optional.
+art: |
+  \begin{tikzpicture}[x=0.62cm,y=2.9cm]
+    \fill[polyablue!28] (-0.4,0) -- plot[domain=-0.4:1.3,smooth] (\x,{exp(-\x*\x/2)}) -- (1.3,0) -- cycle;
+    \draw[polyablue,line width=1.2pt,domain=-3.2:3.2,smooth,samples=60] plot (\x,{exp(-\x*\x/2)});
+    \draw[black,line width=0.6pt] (-3.4,0) -- (3.4,0);
+  \end{tikzpicture}
+
+# Problems climb from recognising the idea, to computing with it, to using it
+# somewhere new. Every number in an answer was checked with scipy.
+problems:
+  - skill: density
+    text: >-
+      Network jitter $X$, in seconds, is equally likely to be anywhere between
+      $0$ and $0.25$, so its density is flat on that interval and zero
+      elsewhere.
+    parts:
+      - What is the height $f(x)$ of the density on $[0, 0.25]$?
+      - >-
+        A teammate says: ``$f(0.1)$ is bigger than $1$, and probabilities
+        cannot exceed $1$, so this model is broken.'' Is the teammate right?
+        Explain in one sentence.
+      - What is $P(X = 0.1)$?
+    space: 4.0
+    answer: >-
+      $f(x) = 4$; \ the teammate is wrong; \ $P(X = 0.1) = 0$
+    solution: >-
+      The total area must be $1$, and the base is $0.25$, so the height is
+      $1/0.25 = 4$. A density is not a probability: it is probability
+      \emph{per second}, and only areas are probabilities. The area here is
+      $4 \times 0.25 = 1$, which is fine. A single point has width $0$, so its
+      area, and its probability, is $0$.
+
+  - skill: density
+    text: >-
+      The delay $X$ before a cache refresh, in seconds, has density
+      $f(x) = c\,x^2$ for $0 \le x \le 3$, and $f(x) = 0$ otherwise.
+    parts:
+      - Find the constant $c$.
+      - Find $P(X > 2)$.
+    space: 4.4
+    answer: >-
+      $c = \dfrac19$; \ $P(X > 2) = \dfrac{19}{27} \approx 0.7037$
+    solution: >-
+      The density must integrate to $1$: $\int_0^3 c\,x^2\,dx = 9c = 1$, so
+      $c = \tfrac19$. Then
+      $P(X > 2) = \int_2^3 \tfrac19 x^2\,dx = \tfrac{27 - 8}{27} = \tfrac{19}{27}$.
+      Most of the area sits near $3$ because the density climbs steeply.
+
+  - skill: cdf
+    text: >-
+      A batch job's running time $X$, in minutes, has cumulative distribution
+      function $F(x) = \dfrac{x^2}{16}$ for $0 \le x \le 4$.
+    parts:
+      - Find $P(1 < X < 3)$.
+      - Find the density $f(x)$ for $0 \le x \le 4$.
+      - Find the median, the time $m$ with $P(X \le m) = \tfrac12$.
+    space: 6.0
+    answer: >-
+      $P(1 < X < 3) = \dfrac12$; \ $f(x) = \dfrac{x}{8}$; \
+      $m = 2\sqrt2 \approx 2.828$ minutes
+    solution: >-
+      An interval is a difference of CDF values:
+      $F(3) - F(1) = \tfrac{9}{16} - \tfrac{1}{16} = \tfrac12$. The density is
+      the slope of the CDF, $f(x) = F'(x) = \tfrac{x}{8}$. For the median solve
+      $\tfrac{m^2}{16} = \tfrac12$, which gives $m = \sqrt8 = 2\sqrt2$.
+
+  - skill: cdf
+    text: >-
+      A health check fires at a time $X$ that is uniformly distributed between
+      $0$ and $60$ seconds after the start of each minute.
+    parts:
+      - Write the CDF $F(x)$ for $0 \le x \le 60$, and use it to find $P(15 < X < 40)$.
+      - What is $E[X]$?
+      - >-
+        It is now $45$ seconds into the minute and the check has not fired.
+        What is the probability that it fires in the next $5$ seconds?
+    space: 5.6
+    answer: >-
+      $F(x) = \dfrac{x}{60}$, \ $P(15 < X < 40) = \dfrac{5}{12} \approx 0.4167$;
+      \ $E[X] = 30$ s; \ $\dfrac13 \approx 0.3333$
+    solution: >-
+      For a uniform, the area to the left of $x$ is $\tfrac{x}{60}$, so
+      $F(40) - F(15) = \tfrac{25}{60} = \tfrac{5}{12}$. The mean is the midpoint,
+      $30$. For the last part condition on $X > 45$:
+      $\dfrac{P(45 < X < 50)}{P(X > 45)} = \dfrac{5/60}{15/60} = \dfrac13$.
+      The uniform is \emph{not} memoryless: the remaining window has shrunk to
+      $15$ seconds.
+
+  - skill: exponential
+    text: >-
+      Requests reach a server at a rate of $\lambda = 2$ per second, so the
+      time $T$ until the next request is exponential with rate $2$.
+    parts:
+      - Find $P(T > 1)$.
+      - Find $P(T < 0.25)$.
+      - What is the average wait $E[T]$?
+    space: 6.0
+    answer: >-
+      $e^{-2} \approx 0.1353$; \ $1 - e^{-0.5} \approx 0.3935$; \
+      $E[T] = \dfrac12$ second
+    solution: >-
+      For an exponential, $P(T > t) = e^{-\lambda t}$, so
+      $P(T > 1) = e^{-2}$. The CDF is the complement,
+      $F(t) = 1 - e^{-\lambda t}$, so $P(T < 0.25) = 1 - e^{-0.5}$. The mean is
+      $1/\lambda = \tfrac12$: two requests a second means half a second
+      between requests on average.
+
+  - skill: exponential
+    text: >-
+      A disk's lifetime is modelled as exponential with a mean of $4$ years.
+      One disk has already run for $3$ years without failing. An engineer
+      says: ``It has used up most of its life, so it is due to fail soon.''
+    parts:
+      - Find the probability that this disk survives at least $2$ more years.
+      - Find the probability that a brand new disk lasts more than $5$ years.
+      - Under this model, is the engineer right?
+    space: 5.6
+    answer: >-
+      $e^{-0.5} \approx 0.6065$; \ $e^{-1.25} \approx 0.2865$; \ no
+    solution: >-
+      The rate is $\lambda = \tfrac14$ per year. By memorylessness,
+      $P(T > 3 + 2 \mid T > 3) = \dfrac{e^{-5/4}}{e^{-3/4}} = e^{-2/4}
+      = P(T > 2)$, exactly the chance for a new disk. That is not the same as
+      $P(T > 5) = e^{-5/4}$, which does not use the fact that the disk has
+      already survived $3$ years. An exponential lifetime never becomes
+      ``due'': the past wait tells you nothing.
+
+  - skill: normal
+    text: >-
+      The latency $X$ of an API call is normal with mean $\mu = 200$ ms and
+      standard deviation $\sigma = 25$ ms. Use $\Phi(0.8) = 0.7881$ and
+      $\Phi(1.6) = 0.9452$.
+    parts:
+      - Find $P(X < 220)$.
+      - Find $P(X > 240)$.
+      - Find $P(180 < X < 220)$.
+    space: 6.4
+    answer: >-
+      $\Phi(0.8) = 0.7881$; \ $1 - \Phi(1.6) = 0.0548$; \
+      $2\,\Phi(0.8) - 1 = 0.5762$
+    solution: >-
+      Standardise with $z = \dfrac{x - \mu}{\sigma}$: $220$ becomes $0.8$,
+      $240$ becomes $1.6$, and $180$ becomes $-0.8$. $\Phi$ gives area to the
+      left, so the right tail is $1 - \Phi(1.6)$. By symmetry
+      $\Phi(-0.8) = 1 - \Phi(0.8)$, so the middle area is
+      $\Phi(0.8) - \big(1 - \Phi(0.8)\big) = 2(0.7881) - 1$.
+
+  - skill: normal
+    text: >-
+      Latency to a database is normal with mean $120$ ms and standard deviation
+      $15$ ms. You want a timeout $t$ that only $1\%$ of calls exceed. Use
+      $\Phi(2.326) = 0.99$. What should $t$ be?
+    space: 7.2
+    answer: >-
+      $t = 120 + 2.326 \times 15 \approx 154.9$ ms
+    solution: >-
+      This runs the standardising step backwards. We need $P(X \le t) = 0.99$,
+      so the $z$ value of $t$ must be $2.326$. Undo
+      $z = \dfrac{t - \mu}{\sigma}$ to get
+      $t = \mu + z\sigma = 120 + 2.326(15) = 154.89$.
+
+  - skill: approx
+    text: >-
+      A load balancer sends each of $100$ requests to server A or server B
+      independently, with probability $\tfrac12$ each. Let $X$ be the number
+      sent to A. Use $\Phi(1.9) = 0.9713$ and $\Phi(2) = 0.9772$.
+    parts:
+      - Find the mean and standard deviation of $X$.
+      - >-
+        Use a normal approximation with the continuity correction to estimate
+        $P(X \ge 60)$.
+      - >-
+        A classmate standardises $60$ itself and gets $1 - \Phi(2) = 0.0228$.
+        What did the classmate forget?
+    space: 5.2
+    answer: >-
+      $\mu = 50$, $\sigma = 5$; \ $1 - \Phi(1.9) = 0.0287$; \ the continuity
+      correction
+    solution: >-
+      $X$ is binomial, so $\mu = np = 50$ and
+      $\sigma = \sqrt{np(1-p)} = \sqrt{25} = 5$. The bar for the whole number
+      $60$ starts at $59.5$, so
+      $P(X \ge 60) \approx P(Y > 59.5) = 1 - \Phi\!\left(\tfrac{59.5 - 50}{5}\right)
+      = 1 - \Phi(1.9)$.
+      Starting at $60$ throws away half of that bar. The exact binomial answer
+      is $0.0284$, so the corrected estimate is much closer than $0.0228$.
+
+  - skill: approx
+    text: >-
+      A hash function drops each of $180$ keys into one of $6$ buckets,
+      independently and uniformly at random. Let $X$ be the number of keys in
+      bucket 1. Use $\Phi(0.1) = 0.5398$ and $\Phi(1.1) = 0.8643$.
+    parts:
+      - Estimate $P(25 \le X \le 35)$ with a normal approximation and the continuity correction.
+      - >-
+        Estimate $P(X = 30)$ with the same normal. Why is the answer not $0$,
+        even though a normal gives every single point probability $0$?
+    space: 5.6
+    answer: >-
+      $2\,\Phi(1.1) - 1 = 0.7286$; \ $2\,\Phi(0.1) - 1 = 0.0796$
+    solution: >-
+      $X$ is binomial with $n = 180$ and $p = \tfrac16$, so $\mu = 30$ and
+      $\sigma = \sqrt{180 \cdot \tfrac16 \cdot \tfrac56} = 5$. With the
+      continuity correction the first event is $24.5 < Y < 35.5$, which is
+      $z$ from $-1.1$ to $1.1$. The whole number $30$ stands for the interval
+      $29.5 < Y < 30.5$, which is $z$ from $-0.1$ to $0.1$: an interval has
+      area, a point does not. The exact binomial values are $0.7292$ and
+      $0.0796$.

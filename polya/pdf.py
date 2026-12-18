@@ -51,12 +51,14 @@ def answers_tex(lesson) -> str:
         nums = ", ".join(str(i) for i, p in enumerate(lesson.problems, 1) if p["skill"] == skill)
         rows.append(rf"{text} & {nums} & {', '.join(spans.get(skill, [])) or '---'} \\")
     body.append(
-        r"\par\vspace{1em}{\fontsize{19}{22}\selectfont\bfseries Where to look}\par\vspace{0.8em}" "\n"
+        # a minipage cannot split across pages, so the heading stays with its table
+        r"\par\vspace{1em}\noindent\begin{minipage}{\textwidth}"
+        r"{\fontsize{19}{22}\selectfont\bfseries Where to look}\par\vspace{0.8em}" "\n"
         r"{\small\renewcommand{\arraystretch}{1.5}"
         r"\begin{tabular}{@{}p{0.56\textwidth}p{0.16\textwidth}p{0.2\textwidth}@{}}" "\n"
         r"{\sffamily\bfseries\footnotesize If you missed this idea} & "
         r"{\sffamily\bfseries\footnotesize Problems} & {\sffamily\bfseries\footnotesize Video} \\ \hline" "\n"
-        + "\n".join(rows) + "\n" r"\end{tabular}}")
+        + "\n".join(rows) + "\n" r"\end{tabular}}\end{minipage}")
     return _document("\n\n".join(body))
 
 

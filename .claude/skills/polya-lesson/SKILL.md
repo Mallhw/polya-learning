@@ -12,8 +12,8 @@ A lesson is `lessons/<slug>/lesson.yaml` plus `lessons/<slug>/scene.py`. Start f
 
 - **skills**: 3 to 5 ideas, each a short plain sentence. Every problem and most
   narration beats name one. `polya check` reports weak spots per skill.
-- **narration**: 4 to 6 beats, 60 to 75 seconds in total (about 1,000 to 1,100
-  characters). Each beat has an `id`, an optional `skill`, and `say`.
+- **narration**: 4 to 7 beats. A single idea fits in 60 to 75 seconds (about 1,000 to
+  1,100 characters); a whole course unit can run to 95 seconds (up to 1,350 characters). Each beat has an `id`, an optional `skill`, and `say`.
   - Open with a concrete question and ask the viewer to guess before the answer. A
     clean explanation alone raises confidence without raising scores.
   - One picture per beat. End with "Now, try the problems."
@@ -27,8 +27,10 @@ A lesson is `lessons/<slug>/lesson.yaml` plus `lessons/<slug>/scene.py`. Start f
   cm; tune it so each page holds two or three problems without a large gap.
 - **art** (optional): a small TikZ drawing for the workbook title.
 
-Work every problem yourself before writing its answer. A wrong answer key is worse
-than no lesson.
+Compute every answer in Python (exact fractions, enumeration, scipy or simulation)
+before writing it, and state any table value the reader needs (such as $\Phi(1.5)$) in
+the problem. A wrong answer key is worse than no lesson. Afterwards run
+`.venv/bin/python tests/test_lessons.py`.
 
 ## scene.py
 

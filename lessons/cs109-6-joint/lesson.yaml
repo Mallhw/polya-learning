@@ -1,0 +1,274 @@
+title: Joint distributions
+subject: CS109 · Unit 6
+
+# Each skill is one idea the problems test. `polya check` reports misses per skill.
+skills:
+  table: A joint table gives every combination a probability, and summing out a variable gives a marginal
+  conditional: Keep one row or column and rescale it to get a conditional
+  independent: Independent means every cell equals row total times column total
+  covariance: Covariance says whether two variables move together, and it enters the variance of a sum
+  sums: Add independent variables by convolving, and Poissons and normals stay in the family
+
+# One entry per beat of the video. `say` is what the voice reads, so numbers and
+# symbols are spelled the way they should be spoken.
+narration:
+  - id: hook
+    skill: conditional
+    say: >-
+      Here is a table for requests to a server. Each request comes from a phone
+      or a laptop, and it either works or fails. One request has just failed.
+      Before we go on, guess. How likely is it that it came from a phone?
+  - id: joint
+    skill: table
+    say: >-
+      This is a joint distribution. Each cell is the probability of one
+      combination. Phone and works is fifty percent. Phone and fails is ten.
+      Laptop and works is thirty eight. Laptop and fails is only two. Together,
+      the four cells add up to one.
+  - id: marginal
+    skill: table
+    say: >-
+      To get one variable on its own, sum out the other. Add across each row,
+      and phones are sixty percent, laptops forty. Add down each column, and
+      twelve percent of requests fail. These totals are called marginals.
+  - id: conditional
+    skill: conditional
+    say: >-
+      Now, the guess. We know the request failed, so keep only the fails column.
+      Its cells add up to twelve percent, not one. So rescale them. Ten over
+      twelve is five sixths. Five failures in six come from phones.
+  - id: independent
+    skill: independent
+    say: >-
+      Are device and failure independent? Only if every cell equals its row
+      total times its column total. Sixty percent times twelve percent is about
+      seven percent, but the cell says ten. So they are dependent.
+  - id: covariance
+    skill: covariance
+    say: >-
+      Covariance sums up that link in one number. Plot two variables as a cloud
+      of points. If the cloud tilts up, covariance is positive. If it tilts
+      down, negative. But zero covariance only rules out a straight line trend,
+      not every dependence. Now, try the problems.
+
+# Small drawing beside the title of the workbook (TikZ): a joint table as a unit square.
+art: |
+  \begin{tikzpicture}[x=2.6cm,y=2.6cm]
+    \fill[polyablue!55] (0,0.4) rectangle (0.833,1);
+    \fill[polyablue] (0.833,0.4) rectangle (1,1);
+    \fill[polyablue!25] (0,0) rectangle (0.95,0.4);
+    \fill[polyablue!80] (0.95,0) rectangle (1,0.4);
+    \draw[white,line width=1.2pt] (0,0.4) -- (1,0.4) (0.833,0.4) -- (0.833,1) (0.95,0) -- (0.95,0.4);
+    \draw[black,line width=0.6pt] (0,0) rectangle (1,1);
+  \end{tikzpicture}
+
+# Problems climb from recognising the idea, to computing with it, to using it
+# somewhere new. `text`, `parts`, `answer` and `solution` are LaTeX. `space` is the
+# height of the dotted work area in cm.
+problems:
+  - skill: table
+    text: |
+      A team tracks each commit: $X$ is the number of bugs later found in it,
+      and $Y$ is $1$ if the commit was code-reviewed and $0$ if not. The joint
+      probabilities are below, with one cell missing.
+
+      \medskip
+      {\renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{r|ccc}
+               & $X=0$ & $X=1$ & $X=2$ \\ \hline
+        $Y=0$  & $0.10$ & $0.15$ & $c$ \\
+        $Y=1$  & $0.40$ & $0.20$ & $0.05$
+      \end{tabular}}
+    parts:
+      - What is $c$?
+      - What is $P(X = 2)$?
+      - What is $P(Y = 1)$?
+    space: 3.4
+    answer: $c = 0.10$; \ $P(X=2) = 0.15$; \ $P(Y=1) = 0.65$
+    solution: >-
+      All six cells must sum to one, and the five given cells sum to $0.90$, so
+      $c = 0.10$. A marginal sums out the other variable: the $X=2$ column gives
+      $0.10 + 0.05 = 0.15$, and the $Y=1$ row gives $0.40 + 0.20 + 0.05 = 0.65$.
+
+  - skill: conditional
+    text: >-
+      Use the completed table from problem 1.
+    parts:
+      - A commit had two bugs. What is the probability it was reviewed, $P(Y=1 \mid X=2)$?
+      - A commit was not reviewed. What is the probability it had no bugs, $P(X=0 \mid Y=0)$?
+    space: 3.4
+    answer: $\dfrac{1}{3} \approx 0.333$; \ $\dfrac{2}{7} \approx 0.286$
+    solution: >-
+      Keep only the slice you know you are in, then divide by its total. The
+      $X=2$ column is $0.10, 0.05$ with total $0.15$, so
+      $P(Y=1 \mid X=2) = 0.05/0.15 = \tfrac13$. The $Y=0$ row has total $0.35$,
+      so $P(X=0 \mid Y=0) = 0.10/0.35 = \tfrac27$.
+
+  - skill: independent
+    text: |
+      Two joint tables for a pair $(X, Y)$ are shown. In exactly one of them
+      $X$ and $Y$ are independent. Which one, and how do you know?
+
+      \medskip
+      {\renewcommand{\arraystretch}{1.25}
+      \textbf{A}\quad
+      \begin{tabular}{r|cc}
+               & $X=0$ & $X=1$ \\ \hline
+        $Y=0$  & $0.12$ & $0.28$ \\
+        $Y=1$  & $0.18$ & $0.42$
+      \end{tabular}
+      \qquad\qquad
+      \textbf{B}\quad
+      \begin{tabular}{r|cc}
+               & $X=0$ & $X=1$ \\ \hline
+        $Y=0$  & $0.20$ & $0.20$ \\
+        $Y=1$  & $0.10$ & $0.50$
+      \end{tabular}}
+    space: 5.8
+    answer: Table A is independent; table B is not
+    solution: >-
+      Both tables have the same marginals: $P(X=0) = 0.3$, $P(X=1) = 0.7$,
+      $P(Y=0) = 0.4$, $P(Y=1) = 0.6$. In A every cell is the product of its
+      marginals, for example $0.4 \times 0.3 = 0.12$ and $0.6 \times 0.7 = 0.42$.
+      In B the top-left cell is $0.20$, not $0.4 \times 0.3 = 0.12$, and one
+      failing cell is enough. The marginals alone never tell you the joint.
+
+  - skill: table
+    text: >-
+      A load balancer sends each request, independently, to server A with
+      probability $0.5$, to server B with probability $0.3$, and to server C with
+      probability $0.2$. Six requests arrive.
+    parts:
+      - What is the probability that A gets exactly 3, B gets 2, and C gets 1?
+      - What is the probability that C gets none of the six?
+    space: 6.2
+    answer: $\dfrac{27}{200} = 0.135$; \ $0.8^6 \approx 0.262$
+    solution: >-
+      The counts are multinomial:
+      $\dfrac{6!}{3!\,2!\,1!}\,(0.5)^3 (0.3)^2 (0.2)^1 = 60 \times 0.00225 = 0.135$.
+      For (b), summing out A and B leaves a binomial marginal: the count for C
+      is $\mathrm{Bin}(6, 0.2)$, so $P(\text{C gets none}) = 0.8^6 = 0.262144$.
+
+  - skill: covariance
+    text: |
+      For a random user, $X = 1$ if they opened the app today and $Y = 1$ if
+      they made a purchase today (otherwise $0$).
+
+      \medskip
+      {\renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{r|cc}
+               & $Y=0$ & $Y=1$ \\ \hline
+        $X=0$  & $0.4$ & $0.1$ \\
+        $X=1$  & $0.2$ & $0.3$
+      \end{tabular}}
+    parts:
+      - Find $E[XY]$ and $\mathrm{Cov}(X, Y)$.
+      - Find the correlation $\rho(X, Y)$.
+    space: 5.6
+    answer: $E[XY] = 0.3$, \ $\mathrm{Cov}(X,Y) = 0.1$; \ $\rho = \dfrac{0.1}{\sqrt{0.06}} \approx 0.408$
+    solution: >-
+      $XY = 1$ only in the cell $X=1, Y=1$, so $E[XY] = 0.3$. The marginals give
+      $E[X] = 0.5$ and $E[Y] = 0.4$, so
+      $\mathrm{Cov}(X,Y) = 0.3 - 0.5 \times 0.4 = 0.1$. For indicators,
+      $\mathrm{Var}(X) = 0.5 \times 0.5 = 0.25$ and
+      $\mathrm{Var}(Y) = 0.4 \times 0.6 = 0.24$, so
+      $\rho = 0.1/\sqrt{0.25 \times 0.24} \approx 0.408$.
+
+  - skill: covariance
+    text: >-
+      $X$ is equally likely to be $-1$, $0$ or $1$, and $Y = X^2$.
+    parts:
+      - Compute $\mathrm{Cov}(X, Y)$.
+      - >-
+        A classmate says: ``The covariance is zero, so $X$ and $Y$ are
+        independent.'' Are they? Check one cell of the joint table.
+    space: 5.6
+    answer: $\mathrm{Cov}(X,Y) = 0$, but $X$ and $Y$ are not independent
+    solution: >-
+      $E[X] = 0$ and $E[XY] = E[X^3] = \tfrac13(-1 + 0 + 1) = 0$, so
+      $\mathrm{Cov}(X,Y) = 0 - 0 \cdot \tfrac23 = 0$. But $Y$ is completely
+      determined by $X$: $P(X=0, Y=0) = \tfrac13$, while
+      $P(X=0)\,P(Y=0) = \tfrac13 \cdot \tfrac13 = \tfrac19$. Independence
+      implies zero covariance, but not the other way round; covariance only
+      detects a straight-line trend, and here the dependence is a symmetric
+      curve, so the rises and falls cancel.
+
+  - skill: covariance
+    text: >-
+      Daily CPU load $X$ and daily memory load $Y$ on a server have
+      $\mathrm{Var}(X) = 9$, $\mathrm{Var}(Y) = 16$ and correlation
+      $\rho(X, Y) = -0.5$.
+    parts:
+      - Find $\mathrm{Var}(X + Y)$. (It is not $25$.)
+      - Find $\mathrm{Var}(X - Y)$.
+    space: 5.8
+    answer: $\mathrm{Var}(X+Y) = 13$; \ $\mathrm{Var}(X-Y) = 37$
+    solution: >-
+      $\mathrm{Cov}(X,Y) = \rho\,\sigma_X \sigma_Y = -0.5 \times 3 \times 4 = -6$.
+      Then $\mathrm{Var}(X+Y) = 9 + 16 + 2(-6) = 13$ and
+      $\mathrm{Var}(X-Y) = 9 + 16 - 2(-6) = 37$. Variances simply add only when
+      the covariance is zero; here the two loads tend to offset each other, so
+      the sum varies less and the difference varies more. Forgetting the
+      covariance term would give $25$ for both, which is wrong twice.
+
+  - skill: conditional
+    text: >-
+      Use the completed table from problem 1 again ($X$ = bugs, $Y$ = reviewed).
+    parts:
+      - Find $E[X \mid Y = 1]$ and $E[X \mid Y = 0]$.
+      - >-
+        Combine your two answers with $P(Y=1)$ and $P(Y=0)$ to get $E[X]$, and
+        check it against $E[X]$ computed from the marginal of $X$.
+    space: 5.8
+    answer: $E[X \mid Y=1] = \dfrac{6}{13} \approx 0.462$, \ $E[X \mid Y=0] = 1$; \ $E[X] = 0.65$
+    solution: >-
+      Rescale the $Y=1$ row by $0.65$:
+      $E[X \mid Y=1] = (0 \cdot 0.40 + 1 \cdot 0.20 + 2 \cdot 0.05)/0.65 = \tfrac{6}{13}$.
+      Rescale the $Y=0$ row by $0.35$:
+      $E[X \mid Y=0] = (0.15 + 2 \cdot 0.10)/0.35 = 1$. The law of total
+      expectation gives $E[X] = 0.65 \cdot \tfrac{6}{13} + 0.35 \cdot 1 = 0.65$,
+      which matches $0 \cdot 0.50 + 1 \cdot 0.35 + 2 \cdot 0.15 = 0.65$.
+      Each conditional mean is weighted by how likely its condition is.
+
+  - skill: sums
+    text: >-
+      Two independent services each handle part of a request.
+    parts:
+      - >-
+        Each service retries $0$, $1$ or $2$ times with probabilities $0.5$,
+        $0.3$ and $0.2$. What is the probability of exactly $2$ retries in total?
+      - >-
+        In one minute, the first service logs $\mathrm{Poi}(2)$ errors and the
+        second logs $\mathrm{Poi}(3)$ errors. What is the probability of exactly
+        $4$ errors in total?
+    space: 5.8
+    answer: $0.29$; \ $\dfrac{e^{-5}\,5^4}{4!} \approx 0.175$
+    solution: >-
+      Convolve: list every way to reach a total of $2$, namely $(0,2)$, $(1,1)$
+      and $(2,0)$, and add
+      $0.5 \cdot 0.2 + 0.3 \cdot 0.3 + 0.2 \cdot 0.5 = 0.29$. For (b), a sum of
+      independent Poissons is Poisson with the rates added, so the total is
+      $\mathrm{Poi}(5)$ and $P(\text{total} = 4) = e^{-5}\,5^4/4! \approx 0.175$. You could also
+      convolve the two Poisson formulas directly, but adding the rates is far quicker.
+
+  - skill: sums
+    text: >-
+      A page load has two independent stages. Server time is
+      $X \sim \mathcal{N}(50, 3^2)$ milliseconds and network time is
+      $Y \sim \mathcal{N}(30, 4^2)$ milliseconds. Use $\Phi(1) \approx 0.8413$
+      and $\Phi(2) \approx 0.9772$.
+    parts:
+      - What is the probability that the total $X + Y$ is more than $90$ ms?
+      - >-
+        What is the probability that the server stage takes more than $25$ ms
+        longer than the network stage?
+    space: 5.8
+    answer: $1 - \Phi(2) \approx 0.0228$; \ $1 - \Phi(1) \approx 0.159$
+    solution: >-
+      A sum or difference of independent normals is again normal, so only the
+      mean and variance are needed. Means add and, because the stages are independent, variances add:
+      $X + Y \sim \mathcal{N}(80, 25)$, with standard deviation $5$, not
+      $3 + 4 = 7$. So $P(X+Y > 90) = P(Z > 2) \approx 0.0228$. The difference
+      has mean $50 - 30 = 20$ and the same variance $9 + 16 = 25$, so
+      $P(X - Y > 25) = P(Z > 1) \approx 0.159$. Subtracting
+      a variable never subtracts its variance.

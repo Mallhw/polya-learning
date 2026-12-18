@@ -1,0 +1,218 @@
+title: Counting
+subject: CS109 · Unit 1
+
+# Each skill is one idea the problems test. `polya check` reports misses per skill.
+skills:
+  step: Multiply the number of options at each step
+  overlap: Add separate cases, subtract the overlap, or count the complement
+  perms: Order n objects with n factorial, dividing out repeats
+  choose: Use n choose k when the order of the picks does not matter
+  dividers: Split identical items among buckets with dividers
+
+# One entry per beat of the video. `say` is what the voice reads, so numbers and
+# symbols are spelled the way they should be spoken.
+narration:
+  - id: hook
+    skill: step
+    say: >-
+      A password is four lowercase letters. How many passwords are
+      possible? Before we count, make a guess. Is it closer to ten thousand,
+      one hundred thousand, or half a million?
+  - id: step
+    skill: step
+    say: >-
+      Count it one step at a time. The first letter has twenty six options.
+      For each of those, the second letter has twenty six more, so the choices
+      branch like a tree. That is the step rule. Multiply the options at every
+      step, and you get about four hundred fifty seven thousand.
+  - id: perms
+    skill: perms
+    say: >-
+      Now put four different letters in a row. You have four choices for the
+      first spot, then three, then two, then one. Multiply them, and you get
+      twenty four orders. Ordering n different things always gives n factorial.
+  - id: choose
+    skill: choose
+    say: >-
+      What if order does not matter? Pick two of the four letters as a team.
+      Ordered picks give four times three, which is twelve. But A B and B A are
+      the same team, so every team was counted twice. Divide by two, and you
+      get six. That is four choose two.
+  - id: dividers
+    skill: dividers
+    say: >-
+      Here is one more trick. Send three identical requests to three servers.
+      Draw the requests as stars, and split the servers with two dividers.
+      Every row of those five symbols is one outcome. So choose which two of
+      the five positions hold dividers. That is five choose two, which is ten.
+  - id: outro
+    skill: overlap
+    say: >-
+      So multiply the steps, and divide out any order you do not care about.
+      When two cases overlap, subtract what you counted twice.
+      Now, try the problems.
+
+# Small drawing beside the title of the workbook (TikZ): a two-level choice tree.
+art: |
+  \begin{tikzpicture}[x=0.52cm,y=0.62cm]
+    \foreach \a/\s in {-3/40,0/70,3/100} {
+      \draw[polyablue!\s,line width=1.1pt] (0,3) -- (\a,1.5);
+      \foreach \b in {-1,0,1} {
+        \draw[polyablue!\s,line width=0.9pt] (\a,1.5) -- (\a+\b*0.85,0);
+        \fill[polyablue!\s] (\a+\b*0.85,0) circle (1.6pt);
+      }
+      \fill[polyablue!\s] (\a,1.5) circle (2pt);
+    }
+    \fill[black] (0,3) circle (2.4pt);
+  \end{tikzpicture}
+
+# Problems climb from recognising the idea, to computing with it, to using it
+# somewhere new. `text`, `parts`, `answer` and `solution` are LaTeX. `space` is the
+# height of the dotted work area in cm.
+problems:
+  - skill: step
+    text: >-
+      A server ID is two uppercase letters followed by three digits, such as
+      \texttt{QX407}. Letters and digits may repeat. How many different IDs
+      are there?
+    space: 5.8
+    answer: $26^2 \cdot 10^3 = 676{,}000$
+    solution: >-
+      Build the ID one character at a time. Each letter has $26$ options and
+      each digit has $10$, whatever came before. The step rule multiplies
+      them: $26 \cdot 26 \cdot 10 \cdot 10 \cdot 10 = 676{,}000$.
+
+  - skill: perms
+    text: A scheduler must run six different jobs, one of which is a backup job, one after another.
+    parts:
+      - In how many orders can it run them?
+      - In how many of those orders does the backup job run first?
+    space: 5.8
+    answer: (a) $6! = 720$ \quad (b) $5! = 120$
+    solution: >-
+      There are $6$ choices for the first job, then $5$, then $4$, and so on,
+      so $6 \cdot 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1 = 720$. With the backup
+      job fixed in front, only the other five jobs are left to order, which
+      gives $5! = 120$.
+
+  - skill: choose
+    text: >-
+      Ten engineers are available to review a pull request. For each task,
+      decide whether order matters, then count.
+    parts:
+      - Pick three of them to be reviewers.
+      - Pick a first, a second and a third reviewer, who read the code in that order.
+    space: 7.4
+    answer: (a) $\dbinom{10}{3} = 120$ \quad (b) $10 \cdot 9 \cdot 8 = 720$
+    solution: >-
+      In (b) the three roles are different, so the step rule gives
+      $10 \cdot 9 \cdot 8 = 720$. In (a) the same three people in any of their
+      $3! = 6$ orders are one group, so divide: $720 / 6 = 120$, which is
+      $\binom{10}{3}$.
+
+  - skill: overlap
+    text: >-
+      How many bit strings of length $8$ start with a \texttt{1} or end with
+      \texttt{00} (or both)?
+    space: 7.4
+    answer: $128 + 64 - 32 = 160$
+    solution: >-
+      Fixing the first bit leaves $2^7 = 128$ strings, and fixing the last two
+      leaves $2^6 = 64$. Strings that do both were counted in each group, and
+      there are $2^5 = 32$ of them. Subtract them once:
+      $128 + 64 - 32 = 160$.
+
+  - skill: overlap
+    text: >-
+      A password is four lowercase letters, and letters may repeat. How many
+      passwords contain at least one vowel (\texttt{a}, \texttt{e},
+      \texttt{i}, \texttt{o} or \texttt{u})?
+    space: 7.8
+    answer: $26^4 - 21^4 = 262{,}495$
+    solution: >-
+      Counting one vowel, two vowels and so on is slow, so count the
+      complement. There are $26^4 = 456{,}976$ passwords in all, and
+      $21^4 = 194{,}481$ use consonants only. Every other password has at
+      least one vowel: $456{,}976 - 194{,}481 = 262{,}495$.
+
+  - skill: perms
+    text: >-
+      A log file has nine lines: three say \texttt{ERROR}, two say
+      \texttt{WARN} and four say \texttt{INFO}. Lines with the same word look
+      identical. How many different-looking files can the nine lines form?
+    space: 7.8
+    answer: $9! \,/\, (3!\,2!\,4!) = 1260$
+    solution: >-
+      If all nine lines were different there would be $9! = 362{,}880$ orders.
+      Swapping the three \texttt{ERROR} lines among themselves changes nothing
+      you can see, and neither does swapping the \texttt{WARN} or
+      \texttt{INFO} lines. So each file was counted $3!\,2!\,4! = 288$ times,
+      and $362{,}880 / 288 = 1260$.
+
+  - skill: choose
+    text: Consider bit strings of length $10$.
+    parts:
+      - How many have exactly three \texttt{1}s?
+      - How many have at most two \texttt{1}s?
+    space: 6.6
+    answer: (a) $\dbinom{10}{3} = 120$ \quad (b) $1 + 10 + 45 = 56$
+    solution: >-
+      A string is fixed once you choose which positions hold the \texttt{1}s,
+      and the order you choose them in does not matter. So (a) is
+      $\binom{10}{3} = 120$. For (b) add the separate cases of zero, one and
+      two \texttt{1}s: $\binom{10}{0} + \binom{10}{1} + \binom{10}{2} = 56$.
+
+  - skill: dividers
+    text: >-
+      A load balancer sends eight identical requests to three servers. Only
+      the number of requests each server receives matters.
+    parts:
+      - In how many ways can the requests be shared out?
+      - In how many ways if every server must receive at least one request?
+    space: 6.6
+    answer: (a) $\dbinom{10}{2} = 45$ \quad (b) $\dbinom{7}{2} = 21$
+    solution: >-
+      Write the requests as $8$ stars and split the servers with $2$ dividers.
+      Each outcome is a row of $10$ symbols, fixed by which $2$ positions hold
+      dividers: $\binom{10}{2} = 45$. For (b) first give every server one
+      request, then share the remaining $5$ freely: $\binom{5+2}{2} = 21$.
+
+  - skill: choose
+    text: >-
+      A team of four is picked from six backend and five frontend engineers,
+      and it needs at least one of each. Sam counts like this: pick one
+      backend engineer ($6$ ways), pick one frontend engineer ($5$ ways), then
+      pick any two of the nine people left ($\binom{9}{2} = 36$ ways), for
+      $6 \cdot 5 \cdot 36 = 1080$ teams.
+    parts:
+      - There are only $\binom{11}{4} = 330$ teams of four in total. What went wrong?
+      - Find the correct count.
+    space: 5.2
+    answer: (a) Sam counts the same team several times \quad (b) $330 - 15 - 5 = 310$
+    solution: >-
+      Sam's steps record who was picked first, but a team has no order. A team
+      with backend engineers $A, B$ and frontend engineers $C, D$ is counted
+      four times, once for each choice of ``the'' backend pick and ``the''
+      frontend pick. Count the complement instead: of the $330$ teams,
+      $\binom{6}{4} = 15$ are all backend and $\binom{5}{4} = 5$ are all
+      frontend, which leaves $330 - 15 - 5 = 310$.
+
+  - skill: dividers
+    text: A hash table has three buckets, and five keys are inserted.
+    parts:
+      - >-
+        The keys are different. In how many ways can they be assigned to
+        buckets?
+      - >-
+        Now only the load of each bucket matters, as if the keys were
+        identical. How many outcomes are there?
+      - >-
+        Back to different keys. How many assignments leave no bucket empty?
+    space: 5.6
+    answer: (a) $3^5 = 243$ \quad (b) $\dbinom{7}{2} = 21$ \quad (c) $243 - 3 \cdot 32 + 3 = 150$
+    solution: >-
+      In (a) each key picks one of $3$ buckets, so the step rule gives $3^5$.
+      In (b) the keys are $5$ stars with $2$ dividers, so $\binom{7}{2} = 21$.
+      For (c) subtract the assignments that miss a given bucket, $2^5 = 32$
+      for each of the $3$ buckets. Assignments that miss two buckets were then
+      subtracted twice, so add those $3$ back: $243 - 96 + 3 = 150$.

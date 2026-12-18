@@ -29,7 +29,13 @@ Manim uses LaTeX and `dvisvgm` to draw formulas, and the workbook is typeset wit
 .venv/bin/polya build big-o          # voice + video + PDFs, into out/big-o/
 .venv/bin/polya build big-o --voice say --quality low    # fast draft, no network
 .venv/bin/polya pdf big-o            # just the workbook and answer key
+.venv/bin/polya build all --voice say   # every lesson
+.venv/bin/polya serve                # website at http://127.0.0.1:8811
 ```
+
+The website lists every lesson, plays the video with a button per beat, links the
+workbook and answer key, and has a "Mark your work" form that gives the same weak-spot
+report as `polya check` (attempts are kept in the browser).
 
 After you finish and mark a workbook:
 
@@ -49,6 +55,25 @@ under each problem. The report separates three cases:
 Results are kept in `progress/` (not committed), and each run gives a date to redo the
 missed problems: 2 days later, then 7, then 21.
 
+## Lessons
+
+| Lesson | Video | Problems |
+|---|---|---|
+| `big-o` Big-O notation | 1:11 | 8 |
+| `cs109-1-counting` Counting | 1:33 | 10 |
+| `cs109-2-conditional` Conditional probability | 1:29 | 10 |
+| `cs109-3-expectation` Expectation and variance | 1:31 | 10 |
+| `cs109-4-discrete` Discrete distributions | 1:31 | 10 |
+| `cs109-5-continuous` Continuous distributions | 1:36 | 10 |
+| `cs109-6-joint` Joint distributions | 1:39 | 10 |
+| `cs109-7-inference` Inference and sampling | 1:31 | 10 |
+| `cs109-8-estimation` Estimation and machine learning | 1:34 | 10 |
+
+The `cs109-*` lessons follow the main topics of Stanford CS109 (Probability for Computer
+Scientists). They are unofficial, and every problem is original. Each video gives the
+core picture only; several topics (for example sums of random variables, the
+multinomial, bootstrapping details) are taught through the problems and their solutions.
+
 ## How a lesson is made
 
 ```
@@ -62,6 +87,12 @@ lessons/big-o/
   picture and voice stay in step whichever voice is used.
 - `polya/pdf.py` writes LaTeX using `polya/tex/polya.sty` and compiles two PDFs.
 - `polya/check.py` scores a finished workbook.
+- `polya/site.py` writes the website and serves it (with HTTP Range support, which
+  Safari needs to play video).
+
+`.venv/bin/python tests/test_lessons.py` checks every lesson's structure: skills that
+exist, one animation block per narration beat, scripts short enough for the voice. It
+does not check that answers are right; do that by computing each one.
 
 To add a lesson, copy `lessons/big-o` and rewrite both files. In Claude Code, the
 `polya-lesson` skill in `.claude/skills/` describes the rules a lesson should follow.

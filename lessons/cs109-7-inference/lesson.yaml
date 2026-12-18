@@ -1,0 +1,253 @@
+title: Inference and sampling
+subject: CS109 · Unit 7
+
+skills:
+  clt: Sums and averages of many independent samples are approximately normal
+  stderr: An average of n samples has standard error sigma over root n
+  beta: A beta distribution is your belief about an unknown probability
+  bootstrap: Resampling your own data with replacement shows how a statistic varies
+  pvalue: A p-value is how often chance alone gives a difference at least this large
+
+narration:
+  - id: hook
+    skill: clt
+    say: >-
+      Roll one die, and every face is equally likely. Now roll it one hundred
+      times, and take the average. Repeat that whole experiment thousands of
+      times, and plot the averages. Before we go on, guess. What shape do you
+      get?
+  - id: clt
+    skill: clt
+    say: >-
+      It is not flat. One roll is flat. The average of two rolls makes a
+      triangle. Five rolls make a rounded hill. Thirty rolls make a bell. This
+      is the central limit theorem. Average many independent samples, and the
+      result is approximately normal, whatever shape you started with.
+  - id: stderr
+    skill: stderr
+    say: >-
+      The bell also gets narrower. The spread of an average is called the
+      standard error. It equals sigma, over the square root of n. So to cut
+      your error in half, you need four times as much data.
+  - id: beta
+    skill: beta
+    say: >-
+      Now take a coin with an unknown chance of heads. Start with a flat
+      belief. After h heads and t tails, your belief is a beta distribution,
+      with parameters h plus one, and t plus one. Every flip sharpens the
+      curve around the truth.
+  - id: bootstrap
+    skill: bootstrap
+    say: >-
+      What if you only have one sample? Then you bootstrap. Resample your own
+      data, with replacement, thousands of times. The pile of results shows
+      how much your statistic varies.
+  - id: pvalue
+    skill: pvalue
+    say: >-
+      Finally, a p-value asks one question. If nothing real were going on, how
+      often would chance alone give a difference at least this large? It is
+      not the probability that your hypothesis is true. Now, try the problems.
+
+art: |
+  \begin{tikzpicture}[x=0.62cm,y=1.9cm]
+    \draw[polyablue!30,line width=1.2pt,domain=-3:3,smooth,samples=40] plot (\x,{0.45*exp(-\x*\x/4.5)});
+    \draw[polyablue!60,line width=1.2pt,domain=-3:3,smooth,samples=40] plot (\x,{0.68*exp(-\x*\x/1.6)});
+    \draw[polyablue,line width=1.2pt,domain=-3:3,smooth,samples=60] plot (\x,{1.0*exp(-\x*\x/0.5)});
+    \draw[black,line width=0.6pt] (-3.2,0) -- (3.2,0);
+  \end{tikzpicture}
+
+problems:
+  - skill: clt
+    text: >-
+      Response times for a web server are strongly right-skewed: most requests
+      are fast and a few are very slow. You log $n$ independent response times
+      and compute their average $\bar{X}$. Mark each statement true or false.
+    parts:
+      - >-
+        As $n$ grows, a histogram of the $n$ individual response times looks
+        more and more like a bell curve.
+      - >-
+        If you repeat the whole experiment many times with $n = 500$, a
+        histogram of the averages $\bar{X}$ looks close to a bell curve.
+      - As $n$ grows, the averages $\bar{X}$ cluster more tightly around the true mean.
+    space: 3.2
+    answer: (a) False \quad (b) True \quad (c) True
+    solution: >-
+      The central limit theorem is about sums and averages, not about the raw
+      data. A bigger log only draws the skewed shape more precisely, so (a) is
+      false. The average of many independent samples is approximately normal
+      whatever the samples look like, and its spread $\sigma/\sqrt{n}$ shrinks
+      as $n$ grows.
+
+  - skill: beta
+    text: >-
+      You know nothing about the click-through rate $p$ of a new button, so
+      your prior belief is uniform on $[0, 1]$. You show the button to 10
+      users: 7 click and 3 do not.
+    parts:
+      - Which beta distribution describes your belief about $p$ now?
+      - What is the mean of that belief?
+    space: 4.4
+    answer: $\mathrm{Beta}(8, 4)$; \ mean $\tfrac{8}{12} = \tfrac{2}{3} \approx 0.667$
+    solution: >-
+      A uniform prior with $h$ successes and $t$ failures becomes
+      $\mathrm{Beta}(h+1,\ t+1) = \mathrm{Beta}(8, 4)$. The mean of
+      $\mathrm{Beta}(a, b)$ is $\tfrac{a}{a+b} = \tfrac{8}{12}$. It sits a
+      little below the raw rate of $0.7$ because the flat prior pulls it
+      toward $\tfrac12$.
+
+  - skill: stderr
+    text: >-
+      Five runs of a benchmark take $12,\ 15,\ 11,\ 14$ and $18$ milliseconds.
+    parts:
+      - Find the sample mean $\bar{X}$.
+      - Find the unbiased sample variance $S^2$.
+      - Estimate the standard error of $\bar{X}$.
+    space: 6.0
+    answer: $\bar{X} = 14$ ms; \ $S^2 = 7.5$ ms$^2$; \ standard error $\approx \sqrt{1.5} \approx 1.22$ ms
+    solution: >-
+      The sum is $70$, so $\bar{X} = 14$. The deviations are
+      $-2,\ 1,\ -3,\ 0,\ 4$, with squares adding to $30$. Divide by
+      $n - 1 = 4$, not by $5$: $S^2 = 7.5$. The standard error is
+      $\sqrt{S^2/n} = \sqrt{7.5/5} = \sqrt{1.5} \approx 1.22$.
+
+  - skill: stderr
+    text: >-
+      A single request's latency has standard deviation $\sigma = 40$ ms. You
+      report the average latency of $n$ independent requests.
+    parts:
+      - What is the standard error of the average when $n = 100$?
+      - How many requests do you need for a standard error of 1 ms?
+    space: 5.2
+    answer: $4$ ms; \ $n = 1600$
+    solution: >-
+      The standard error is $\sigma/\sqrt{n} = 40/\sqrt{100} = 4$ ms. Setting
+      $40/\sqrt{n} = 1$ gives $\sqrt{n} = 40$, so $n = 1600$. Making the error
+      $4$ times smaller costs $4^2 = 16$ times the data.
+
+  - skill: clt
+    text: >-
+      A retry loop sleeps for a random time before each attempt. Each sleep is
+      independent and uniform between 0 and 1 second, so it has mean
+      $\tfrac12$ and variance $\tfrac{1}{12}$. Use the central limit theorem
+      to approximate the probability that 48 sleeps add up to more than 27
+      seconds. Use $\Phi(1.5) = 0.9332$.
+    space: 6.0
+    answer: $1 - \Phi(1.5) \approx 0.0668$
+    solution: >-
+      The total has mean $48 \cdot \tfrac12 = 24$ and variance
+      $48 \cdot \tfrac{1}{12} = 4$, so its standard deviation is $2$. By the
+      central limit theorem it is approximately $N(24,\ 4)$. Then
+      $P(\text{total} > 27) \approx 1 - \Phi\!\left(\tfrac{27 - 24}{2}\right)
+      = 1 - 0.9332 = 0.0668$.
+
+  - skill: beta
+    text: >-
+      Your belief about a link's click-through rate $p$ starts uniform. On
+      Monday 3 of 10 visitors click. On Tuesday 9 of 30 new visitors click.
+    parts:
+      - Give your belief about $p$ after Monday, and its mean.
+      - Give your belief about $p$ after Tuesday, and its mean.
+      - >-
+        A teammate skips the daily updates and feeds in all 40 visitors at
+        once. Does she end with a different belief?
+    space: 5.6
+    answer: >-
+      $\mathrm{Beta}(4, 8)$, mean $\tfrac13 \approx 0.333$; \
+      $\mathrm{Beta}(13, 29)$, mean $\tfrac{13}{42} \approx 0.310$; \ no, the same
+    solution: >-
+      Monday: $\mathrm{Beta}(3+1,\ 7+1)$ with mean $\tfrac{4}{12}$. Tuesday's
+      9 clicks and 21 misses add to the parameters:
+      $\mathrm{Beta}(4+9,\ 8+21) = \mathrm{Beta}(13, 29)$, mean
+      $\tfrac{13}{42}$. All at once is 12 clicks and 28 misses, which is
+      $\mathrm{Beta}(12+1,\ 28+1)$ again. Only the counts matter, not the
+      order they arrive in.
+
+  - skill: bootstrap
+    text: >-
+      Your data set has three values: $2,\ 4,\ 9$. One bootstrap resample
+      draws three values from it at random, with replacement, keeping the
+      order of the draws.
+    parts:
+      - How many equally likely resamples are there?
+      - What is the probability that a resample contains no $9$ at all?
+      - What is the probability that the median of a resample is $9$?
+    space: 5.2
+    answer: $27$; \ $\tfrac{8}{27} \approx 0.296$; \ $\tfrac{7}{27} \approx 0.259$
+    solution: >-
+      Each of the three draws has 3 choices, so there are $3^3 = 27$
+      resamples. Missing the $9$ on every draw has probability
+      $\left(\tfrac23\right)^3 = \tfrac{8}{27}$. The median is $9$ when at
+      least two draws are $9$: exactly two happens in $3 \cdot 2 = 6$
+      resamples and all three in $1$, so $\tfrac{7}{27}$.
+
+  - skill: bootstrap
+    text: >-
+      A teammate wants to bootstrap the mean of \texttt{data}, a list of
+      $n = 200$ load times, and writes this.
+    code: |
+      means = []
+      repeat 10000 times:
+          resample = shuffle(data)      # all 200 values, in a random order
+          means.append(average(resample))
+      plot_histogram(means)
+    parts:
+      - What does the histogram look like, and why?
+      - Change one line so that this is a correct bootstrap.
+    space: 4.0
+    answer: >-
+      A single spike at the mean of \texttt{data}. Draw 200 values
+      \emph{with replacement} instead of shuffling
+    solution: >-
+      A shuffle keeps every value exactly once, so every resample has the same
+      sum and the same average: the histogram shows no spread at all. A
+      bootstrap resample picks $n$ values independently, each equally likely
+      to be any of the $n$ data points, so some repeat and some are left out.
+      That is what makes the average vary from resample to resample.
+
+  - skill: pvalue
+    text: >-
+      In an A/B test, the pages in group B loaded $0.9$ s faster on average
+      than those in group A. To test the idea that A and B are really the same,
+      you shuffle the group labels $10{,}000$ times. In $230$ of the shuffles
+      the gap between the two group averages is at least $0.9$ s.
+    parts:
+      - What is the p-value?
+      - >-
+        Which one of these is a correct reading of it? \ (i) There is a
+        $2.3\%$ chance that A and B are really the same. \ (ii) If A and B were
+        really the same, a gap this large would show up in about $2.3\%$ of
+        experiments. \ (iii) There is a $97.7\%$ chance that B is faster.
+    space: 3.8
+    answer: $p = \tfrac{230}{10000} = 0.023$; \ only (ii) is correct
+    solution: >-
+      The p-value is the fraction of chance-only worlds that give a difference
+      at least as large as the one observed: $230/10{,}000$. It is computed
+      \emph{assuming} A and B are the same, so it cannot also be the
+      probability that they are the same. Statements (i) and (iii) are about
+      the probability of a hypothesis, which a p-value does not give.
+
+  - skill: pvalue
+    text: >-
+      Requests through your cache have always had mean latency $120$ ms with
+      standard deviation $30$ ms. After a configuration change, a sample of
+      requests averages $115$ ms. Suppose the change did nothing. Use
+      $\Phi(1) = 0.8413$ and $\Phi(2.5) = 0.9938$.
+    parts:
+      - >-
+        The sample has $225$ requests. Approximate the p-value: the
+        probability of an average of $115$ ms or less.
+      - Repeat for a sample of only $36$ requests with the same average.
+      - Why does the same 5 ms gap give such different p-values?
+    space: 5.6
+    answer: >-
+      (a) $1 - \Phi(2.5) \approx 0.0062$ \quad (b) $1 - \Phi(1) \approx 0.1587$ \quad
+      (c) the standard error is smaller with more data
+    solution: >-
+      If nothing changed, the average is approximately normal with mean $120$
+      and standard error $30/\sqrt{n}$. For $n = 225$ that is $2$ ms, so
+      $115$ is $2.5$ standard errors low: $\Phi(-2.5) = 1 - 0.9938$. For
+      $n = 36$ it is $5$ ms, so $115$ is only $1$ standard error low:
+      $\Phi(-1) = 1 - 0.8413$. A gap of 5 ms is rare luck for 225 requests
+      but ordinary luck for 36.
